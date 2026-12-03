@@ -31,7 +31,7 @@ sudo apt update
 sudo apt install \
   python3-colcon-common-extensions python3-rosdep python3-numpy python3-scipy \
   libeigen3-dev libpcl-dev libopencv-dev libceres-dev \
-  libyaml-cpp-dev nlohmann-json3-dev v4l-utils
+  libyaml-cpp-dev libfmt-dev nlohmann-json3-dev v4l-utils
 
 # 新系统尚未初始化 rosdep 时执行一次 sudo rosdep init
 rosdep update
