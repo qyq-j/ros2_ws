@@ -1,0 +1,263 @@
+diff --git a/src/lib/collision_prevention/CollisionPrevention.cpp b/src/lib/collision_prevention/CollisionPrevention.cpp
+index 395e778494..51532941fc 100644
+--- a/src/lib/collision_prevention/CollisionPrevention.cpp
++++ b/src/lib/collision_prevention/CollisionPrevention.cpp
+@@ -83,6 +83,14 @@ bool CollisionPrevention::is_active()
+ 
+ void CollisionPrevention::modifySetpoint(Vector2f &setpoint_accel, const Vector2f &setpoint_vel)
+ {
++	vehicle_local_position_s local_position{};
++
++	if (_vehicle_velocity_sub.update(&local_position)) {
++		_measured_velocity = Vector2f(local_position.vx, local_position.vy);
++		_measured_velocity_valid = local_position.v_xy_valid && _measured_velocity.isAllFinite();
++		_measured_velocity_timestamp = local_position.timestamp;
++	}
++
+ 	if (_vehicle_attitude_sub.updated()) {
+ 		vehicle_attitude_s vehicle_attitude;
+ 
+@@ -543,10 +551,10 @@ void CollisionPrevention::_getVelocityCompensationAcceleration(const float vehic
+ 		if (bin_distance > _obstacle_map_body_frame.min_distance && bin_distance < UINT16_MAX) {
+ 			const float distance = bin_distance * 0.01f;
+ 
+-			// Assume current velocity is sufficiently close to the setpoint velocity, this breaks down if flying high
+-			// acceleration maneuvers
+-			const float curr_vel_parallel = math::max(0.f, setpoint_vel.dot(bin_direction));
+-			float delay_distance = curr_vel_parallel * _param_cp_delay.get();
++			const float curr_vel_parallel = _closingSpeed(setpoint_vel, bin_direction, now);
++			const float lookahead = PX4_ISFINITE(_param_cp_lookahead.get()) ?
++						math::constrain(_param_cp_lookahead.get(), 0.f, 2.f) : 0.f;
++			float delay_distance = curr_vel_parallel * (_param_cp_delay.get() + lookahead);
+ 
+ 			const hrt_abstime data_age = now - _data_timestamps[i];
+ 
+@@ -575,6 +583,21 @@ void CollisionPrevention::_getVelocityCompensationAcceleration(const float vehic
+ 	}
+ }
+ 
++float CollisionPrevention::_closingSpeed(const Vector2f &setpoint_vel, const Vector2f &direction,
++					const hrt_abstime now) const
++{
++	float speed = setpoint_vel.isAllFinite() ? math::max(0.f, setpoint_vel.dot(direction)) : 0.f;
++
++	// With lookahead enabled, include fresh measured inertia when it exceeds
++	// the velocity reference. Stale/invalid/future samples cannot latch a limit.
++	if (_param_cp_lookahead.get() > 0.f && _measured_velocity_valid && _measured_velocity_timestamp > 0 &&
++	    _measured_velocity_timestamp <= now && now - _measured_velocity_timestamp <= 300_ms) {
++		speed = math::max(speed, math::max(0.f, _measured_velocity.dot(direction)));
++	}
++
++	return speed;
++}
++
+ void CollisionPrevention::_publishVehicleCmdDoLoiter()
+ {
+ 	vehicle_command_s command{};
+diff --git a/src/lib/collision_prevention/CollisionPrevention.hpp b/src/lib/collision_prevention/CollisionPrevention.hpp
+index 76bfcb5ea7..7a3c7c145e 100644
+--- a/src/lib/collision_prevention/CollisionPrevention.hpp
++++ b/src/lib/collision_prevention/CollisionPrevention.hpp
+@@ -59,6 +59,7 @@
+ #include <uORB/topics/obstacle_distance.h>
+ #include <uORB/topics/vehicle_attitude.h>
+ #include <uORB/topics/vehicle_command.h>
++#include <uORB/topics/vehicle_local_position.h>
+ 
+ using namespace time_literals;
+ 
+@@ -142,6 +143,8 @@ protected:
+ 	float _getObstacleDistance(const matrix::Vector2f &direction);
+ 
+ 	float _getScale(const float &reference_distance);
++	float _closingSpeed(const matrix::Vector2f &setpoint_vel, const matrix::Vector2f &direction,
++			    const hrt_abstime now) const;
+ 
+ 	/**
+ 	 * Determines whether a new sensor measurement is used
+@@ -178,6 +181,10 @@ private:
+ 	uORB::Subscription _vehicle_attitude_sub{ORB_ID(vehicle_attitude)};
+ 	matrix::Quatf _vehicle_attitude{};
+ 	float _vehicle_yaw{0.f};
++	uORB::Subscription _vehicle_velocity_sub{ORB_ID(vehicle_local_position)};
++	matrix::Vector2f _measured_velocity{};
++	hrt_abstime _measured_velocity_timestamp{0};
++	bool _measured_velocity_valid{false};
+ 
+ 	uORB::Publication<collision_constraints_s>	_constraints_pub{ORB_ID(collision_constraints)};		/**< constraints publication */
+ 	uORB::Publication<obstacle_distance_s>		_obstacle_distance_fused_pub{ORB_ID(obstacle_distance_fused)};	/**< obstacle_distance publication */
+@@ -195,6 +202,7 @@ private:
+ 	DEFINE_PARAMETERS(
+ 		(ParamFloat<px4::params::CP_DIST>) _param_cp_dist, 		/**< collision prevention keep minimum distance */
+ 		(ParamFloat<px4::params::CP_DELAY>) _param_cp_delay, 		/**< delay of the range measurement data*/
++		(ParamFloat<px4::params::CP_LOOKAHEAD>) _param_cp_lookahead,
+ 		(ParamFloat<px4::params::CP_GUIDE_ANG>) _param_cp_guide_ang, 	/**< collision prevention change setpoint angle */
+ 		(ParamBool<px4::params::CP_GO_NO_DATA>) _param_cp_go_no_data, 	/**< movement allowed where no data*/
+ 		(ParamFloat<px4::params::MPC_XY_P>) _param_mpc_xy_p, 		/**< p gain from position controller*/
+diff --git a/src/lib/collision_prevention/CollisionPreventionTest.cpp b/src/lib/collision_prevention/CollisionPreventionTest.cpp
+index 34c8bd2ec1..de7d7976f7 100644
+--- a/src/lib/collision_prevention/CollisionPreventionTest.cpp
++++ b/src/lib/collision_prevention/CollisionPreventionTest.cpp
+@@ -94,6 +94,135 @@ protected:
+ 
+ TEST_F(CollisionPreventionTest, instantiation) { CollisionPrevention cp(nullptr); }
+ 
++class LookaheadCollisionPrevention : public TestCollisionPrevention
++{
++public:
++	hrt_abstime now{10_s};
++	obstacle_distance_s obstacle{};
++	uORB::Publication<obstacle_distance_s> obstacle_pub{ORB_ID(obstacle_distance)};
++	uORB::Publication<vehicle_local_position_s> velocity_pub{ORB_ID(vehicle_local_position)};
++	uORB::Publication<vehicle_attitude_s> attitude_pub{ORB_ID(vehicle_attitude)};
++	explicit LookaheadCollisionPrevention(float preview)
++	{
++		auto set = [](px4::params id, float value) { param_set(param_handle(id), &value); };
++		set(px4::params::CP_DIST, .6f);
++		set(px4::params::CP_DELAY, .4f);
++		set(px4::params::MPC_VEL_MANUAL, 1.5f);
++		set(px4::params::MPC_ACC_HOR, 3.f);
++		set(px4::params::MPC_JERK_MAX, 8.f);
++		set(px4::params::MPC_XY_P, 1.f);
++		set(px4::params::MPC_XY_VEL_P_ACC, 2.f);
++		set(px4::params::CP_GUIDE_ANG, 0.f);
++		lookahead(preview);
++		vehicle_attitude_s attitude{};
++		attitude.timestamp = now;
++		attitude.q[0] = 1.f;
++		attitude_pub.publish(attitude);
++		obstacle.frame = obstacle_distance_s::MAV_FRAME_BODY_FRD;
++		obstacle.increment = bin_size;
++		obstacle.min_distance = 20;
++		obstacle.max_distance = 3000;
++		for (auto &distance : obstacle.distances) { distance = 3001; }
++	}
++	~LookaheadCollisionPrevention() override { measured(0.f, false, now); }
++	void lookahead(float value) { param_set(param_handle(px4::params::CP_LOOKAHEAD), &value); paramsChanged(); }
++	void front(uint16_t centimetres)
++	{
++		obstacle.distances[0] = centimetres;
++		obstacle.timestamp = now;
++		obstacle_pub.publish(obstacle);
++	}
++	void measured(float speed, bool valid, hrt_abstime timestamp)
++	{
++		vehicle_local_position_s local{};
++		local.timestamp = timestamp;
++		local.v_xy_valid = valid;
++		local.vx = speed;
++		velocity_pub.publish(local);
++	}
++protected:
++	hrt_abstime getTime() override { return now; }
++	hrt_abstime getElapsedTime(const hrt_abstime *ptr) override { return now - *ptr; }
++};
++
++TEST_F(CollisionPreventionTest, lookaheadBrakesEarlierAtClosingSpeed)
++{
++	LookaheadCollisionPrevention cp(0.f);
++	cp.front(250);
++	Vector2f baseline{.5f, 0.f};
++	cp.modifySetpoint(baseline, Vector2f(1.5f, 0.f));
++	cp.lookahead(.6f);
++	Vector2f early{.5f, 0.f};
++	cp.modifySetpoint(early, Vector2f(1.5f, 0.f));
++	ASSERT_TRUE(early.isAllFinite());
++	EXPECT_GT(baseline(0), 0.f);
++	EXPECT_LT(early(0), baseline(0) - .05f);
++	EXPECT_FLOAT_EQ(early(1), 0.f);
++}
++
++TEST_F(CollisionPreventionTest, lookaheadPreservesRestClearanceAndReverseEscape)
++{
++	LookaheadCollisionPrevention cp(0.f);
++	cp.front(61);
++	Vector2f baseline{1.f, 0.f};
++	cp.modifySetpoint(baseline, Vector2f{});
++	cp.lookahead(.6f);
++	Vector2f early{1.f, 0.f};
++	cp.modifySetpoint(early, Vector2f{});
++	EXPECT_FLOAT_EQ(early(0), baseline(0));
++	cp.front(40);
++	Vector2f reverse{-1.f, 0.f}, lateral{0.f, 1.f};
++	cp.modifySetpoint(reverse, Vector2f{});
++	cp.modifySetpoint(lateral, Vector2f{});
++	EXPECT_FLOAT_EQ(reverse(0), -1.f);
++	EXPECT_FLOAT_EQ(lateral(1), 1.f);
++}
++
++TEST_F(CollisionPreventionTest, lookaheadPreservesNarrowCorridorTravel)
++{
++	LookaheadCollisionPrevention cp(.6f);
++	cp.obstacle.distances[18] = cp.obstacle.distances[54] = 61;
++	cp.front(3001);
++	Vector2f forward{1.f, 0.f};
++	cp.modifySetpoint(forward, Vector2f(.2f, 0.f));
++	ASSERT_TRUE(forward.isAllFinite());
++	EXPECT_GT(forward(0), .9f);
++	EXPECT_NEAR(forward(1), 0.f, 1e-6f);
++}
++
++TEST_F(CollisionPreventionTest, lookaheadIncludesFreshMeasuredInertia)
++{
++	LookaheadCollisionPrevention cp(.6f);
++	cp.front(250);
++	Vector2f baseline{.1f, 0.f};
++	cp.modifySetpoint(baseline, Vector2f{});
++	cp.measured(1.5f, true, cp.now);
++	Vector2f early{.1f, 0.f};
++	cp.modifySetpoint(early, Vector2f{});
++	ASSERT_TRUE(early.isAllFinite());
++	EXPECT_LT(early(0), baseline(0) - .05f);
++}
++
++TEST_F(CollisionPreventionTest, lookaheadDropsInvalidOrStaleVelocity)
++{
++	LookaheadCollisionPrevention cp(.6f);
++	cp.front(250);
++	for (const auto timestamp : {cp.now - 301_ms, cp.now + 1_ms}) {
++		cp.measured(1.5f, true, timestamp);
++		Vector2f forward{.1f, 0.f};
++		cp.modifySetpoint(forward, Vector2f{});
++		EXPECT_FLOAT_EQ(forward(0), .1f);
++	}
++	cp.measured(NAN, true, cp.now);
++	Vector2f forward{.1f, 0.f};
++	cp.modifySetpoint(forward, Vector2f{});
++	EXPECT_FLOAT_EQ(forward(0), .1f);
++	cp.measured(-1.5f, true, cp.now);
++	Vector2f reverse{-1.f, 0.f};
++	cp.modifySetpoint(reverse, Vector2f(-1.5f, 0.f));
++	EXPECT_FLOAT_EQ(reverse(0), -1.f);
++}
++
+ TEST_F(CollisionPreventionTest, behaviorOff)
+ {
+ 	// GIVEN: a simple setup condition
+diff --git a/src/lib/collision_prevention/collisionprevention_params.c b/src/lib/collision_prevention/collisionprevention_params.c
+index b573abff1f..0012dfe502 100644
+--- a/src/lib/collision_prevention/collisionprevention_params.c
++++ b/src/lib/collision_prevention/collisionprevention_params.c
+@@ -63,6 +63,22 @@ PARAM_DEFINE_FLOAT(CP_DIST, -1.0f);
+  */
+ PARAM_DEFINE_FLOAT(CP_DELAY, 0.4f);
+ 
++/**
++ * Additional horizontal braking lookahead
++ *
++ * Reserves closing speed times this interval in addition to CP_DIST and
++ * sensor/controller delay. The static stand-off distance is unchanged.
++ * Zero preserves the legacy braking behavior.
++ *
++ * @min 0
++ * @max 2
++ * @unit s
++ * @decimal 2
++ * @increment 0.1
++ * @group Multicopter Position Control
++ */
++PARAM_DEFINE_FLOAT(CP_LOOKAHEAD, 0.0f);
++
+ /**
+  * Angle left/right from the commanded setpoint by which the collision prevention algorithm can choose to change the setpoint direction
+  *

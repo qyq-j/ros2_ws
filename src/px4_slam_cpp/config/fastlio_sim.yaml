@@ -1,0 +1,126 @@
+/**:
+  ros__parameters:
+    # Gazebo PointCloud2 + IMU profile used by this project.
+    feature_extract_enable: false
+    # Reduce per-scan CPU in WSL2/Gazebo: 8 Hz LiDAR must not take 345 ms/frame.
+    # Keep IMU continuity validation unchanged; benchmark map quality after tuning.
+    point_filter_num: 4
+    max_iteration: 2
+    filter_size_surf: 0.30
+    filter_size_map: 0.30
+    cube_side_length: 200.0
+    runtime_pos_log_enable: false
+
+    # Can be overridden by fastlio_map_file_path in the launch command.
+    map_file_path: "/home/px4ros/ros2_ws/maps/global_map.pcd"
+
+    common:
+      lid_topic: "/rplidar_ros/out"
+      imu_reliable: true
+      imu_topic: "/sim/imu"
+      time_sync_en: false
+      time_offset_lidar_to_imu: 0.0
+
+    preprocess:
+      # This ROS2 fork uses 1=AVIA, 2=VELO16, 3=OUST64, 4=MID360.
+      # 5 selects the generic sensor_msgs/PointCloud2/default handler.
+      lidar_type: 5
+      scan_line: 96
+      # Match the existing /unitree_lidar/filtered near-range policy. The
+      # history branch must not reintroduce returns rejected by the live branch.
+      blind: 1.0
+      self_filter_half_size: [0.35, 0.35, 0.20]
+      self_filter_translation: [0.0, 0.0, 0.08]
+      timestamp_unit: 3
+      scan_rate: 20
+
+    mapping:
+      # Gazebo model stddev: accel=0.01 m/s^2, gyro=0.0002 rad/s.
+      # These entries are variances; allow 2x sensor stddev, rather than
+      # assigning the simulator's quiet gyro a 0.1 rad^2/s^2 covariance.
+      acc_cov: 0.0004
+      gyr_cov: 0.00000016
+      b_acc_cov: 0.00000001
+      b_gyr_cov: 0.0000000001
+      fov_degree: 360.0
+      det_range: 30.0
+      extrinsic_est_en: false
+      max_speed_mps: 20.0
+      max_imu_gap_s: 0.10
+      imu_gap_recovery: true
+      imu_gap_recovery_max_s: 0.50
+      imu_gap_recovery_stable_s: 0.50
+      max_unconstrained_s: 0.50
+      imu_initialization_min_duration_s: 1.0
+      imu_initialization_min_samples: 100
+      # Noisy long-wall matches can masquerade as a weak sixth pose direction.
+      # Keep it out of the update instead of fitting that noise as along-wall motion.
+      degeneracy_eigen_ratio: 0.01
+      min_effective_points: 20
+      min_effective_ratio: 0.05
+      # Optional PX4-aided LIO: reference observations join the LiDAR/IMU filter.
+      # This sim's body and IMU axes coincide; IMU is 8 cm above base_link.
+      reference_odometry_topic: "/ego/odom"
+      reference_body_translation: [0.0, 0.0, 0.08]
+      reference_max_position_error_m: 2.0
+      reference_max_angle_rad: 0.35
+      reference_timeout_s: 0.50
+      # PX4-aided simulation uses one fixed initial reference transform, then
+      # position/velocity observations. Independent unassisted motion alignment
+      # remains available explicitly, and is the automatic pure-LIO mode.
+      long_run_recovery: true
+      reference_submap_recovery: true
+      # Keep a qualified PX4 reference state while LiDAR returns are absent.
+      # Freeze map output, then rebuild/verify the local component on return.
+      reference_lidar_outage_assist: true
+      reference_recovery_dwell_s: 0.3
+      # One initial handoff may need to bridge drift accumulated while the
+      # independent heading fit was still unassisted. Requires an early verified
+      # checkpoint; normal recovery remains limited by reference_max_position_error_m.
+      reference_bootstrap_max_error_m: 3.0
+      recovery_stable_s: 0.5
+      recovery_stable_frames: 10
+      reference_velocity_assist: true
+      reference_velocity_sigma_mps: 0.15
+      max_lidar_queue: 40
+      max_imu_queue: 4000
+      history_active_points: 200000
+      history_overview_points: 500000
+      history_overview_leaf_m: 0.50
+      reference_pose_assist: true
+      reference_orientation_assist: false  # PX4 magnetic heading may converge/reset in flight.
+      reference_state_topic: "/odom/reference_state"
+      reference_position_sigma_m: 0.20
+      reference_angle_sigma_rad: 0.01745329252
+      # Permit reference observations to correct bias/model error over time.
+      # These lower bounds apply only to the aided estimator; pure LIO keeps
+      # b_gyr_cov / b_acc_cov above.
+      reference_bias_gyr_cov: 0.000001
+      reference_bias_acc_cov: 0.000001
+      # Common map registration uncertainty: dense returns share the same
+      # accumulated pose error. Keep it separate from PX4's reported covariance.
+      # This prevents an overconfident historical map from suppressing qualified
+      # position corrections. Orientation observations remain disabled above.
+      registration_position_sigma_m: 0.15
+      registration_angle_sigma_rad: 0.01
+      reference_motion_calibration: false
+      reference_motion_min_baseline_m: 8.0
+      # Gazebo LiDAR and IMU are mounted in the same mid360s link.
+      extrinsic_T: [0.0, 0.0, 0.0]
+      extrinsic_R: [1.0, 0.0, 0.0,
+                    0.0, 1.0, 0.0,
+                    0.0, 0.0, 1.0]
+
+    publish:
+      path_en: true
+      scan_publish_en: true
+      dense_publish_en: true
+      scan_bodyframe_pub_en: true
+
+    pcd_save:
+      pcd_save_en: true
+      interval: -1
+
+    traj_save:
+      traj_save_en: false
+      traj_file_path: ""

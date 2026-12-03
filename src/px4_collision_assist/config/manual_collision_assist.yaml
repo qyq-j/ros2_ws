@@ -1,0 +1,35 @@
+manual_collision_assist:
+  ros__parameters:
+    # Mount is selected by vehicle_model in the launch file.
+    # MB-01A uses /livox/lidar_points (live hit-only PointCloud2).
+    # Missing returns remain unknown. Explicit ray evidence is opt-in only.
+    # This is a horizontal collision-height slab; no vertical command is sent.
+    # Full valid return cloud provides bounded hit-path evidence without ray_return.
+    # Set false at restart to restore direct endpoint-only obstacle measurements.
+    use_hit_path_evidence: true
+    odometry_frame: odom
+    range_min_m: 0.2
+    range_max_m: 30.0
+    height_above_m: 0.6
+    height_below_m: 0.45
+    # MB-01A rotor-centre radius + propeller radius is approximately 0.384 m.
+    inflation_radius_m: 0.40
+    self_filter_half_size_m: [0.36, 0.36, 0.20]
+    data_timeout_s: 0.25
+    attitude_bracket_max_s: 0.15
+    stick_deadzone: 0.10
+    # These affect the ROS diagnostic only. Set the PX4 CP parameters separately.
+    # Distances are measured from the vehicle centre: 0.40 m body radius
+    # + 0.20 m requested outer clearance = 0.60 m static diagnostic threshold.
+    # Apply config/confined_space.px4 to PX4 separately; this YAML is diagnostic.
+    diagnostic_clearance_m: 0.60
+    diagnostic_delay_s: 0.4
+    diagnostic_deceleration_mps2: 2.0
+    direction_probe_half_angle_deg: 10.0
+    diagnostic_release_hysteresis_m: 0.02
+    # Match CP_LOOKAHEAD and MPC_VEL_MANUAL on PX4 separately.
+    diagnostic_preview_s: 0.6
+    diagnostic_warning_horizon_s: 1.5
+    diagnostic_manual_speed_mps: 1.5
+    # Display range only; the real LiDAR/input range remains 30 m.
+    visualization_range_m: 6.0

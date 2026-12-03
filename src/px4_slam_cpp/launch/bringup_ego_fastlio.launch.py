@@ -1,0 +1,268 @@
+from px4_slam_cpp_launch import vehicle_argument, mount_default, camera_default, sensor_default, vehicle_default
+import os
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.conditions import IfCondition
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration, PythonExpression
+from launch_ros.actions import Node
+from ament_index_python.packages import get_package_share_directory
+
+
+def generate_launch_description():
+    pkg = get_package_share_directory('px4_slam_cpp')
+    bridge_pkg = get_package_share_directory('px4_slam_ego_bridge')
+
+    use_sim_time = LaunchConfiguration('use_sim_time')
+    px4_namespace = LaunchConfiguration('px4_namespace')
+    rviz = LaunchConfiguration('rviz')
+
+    tf_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(pkg, 'launch', 'CPP_dynamic_tf.launch.py')),
+        condition=IfCondition(PythonExpression(["'", LaunchConfiguration('external_localization'), "'.lower() != 'true'"])),
+        launch_arguments={
+            'use_sim_time': use_sim_time,
+            'px4_namespace': px4_namespace,
+            'publish_sensor_clock': LaunchConfiguration('publish_sensor_clock'),
+            'sensor_clock_imu_topic': LaunchConfiguration('fastlio_imu_topic'),
+            'vehicle_model': LaunchConfiguration('vehicle_model'),
+            'fastlio_lidar_topic': LaunchConfiguration('fastlio_lidar_topic'),
+            'perception_lidar_topic': LaunchConfiguration('perception_lidar_topic'),
+            'start_livox_cloud_bridge': LaunchConfiguration('start_livox_cloud_bridge'),
+            'fastlio_body_x': LaunchConfiguration('fastlio_body_x'),
+            'fastlio_body_y': LaunchConfiguration('fastlio_body_y'),
+            'fastlio_body_z': LaunchConfiguration('fastlio_body_z'),
+            'fastlio_body_roll': LaunchConfiguration('fastlio_body_roll'),
+            'fastlio_body_pitch': LaunchConfiguration('fastlio_body_pitch'),
+            'fastlio_body_yaw': LaunchConfiguration('fastlio_body_yaw'),
+            'publish_radar_mounts': LaunchConfiguration('publish_radar_mounts'),
+            'use_radar_sensors': LaunchConfiguration('use_radar_sensors'),
+            'use_rgb_camera': LaunchConfiguration('use_rgb_camera'),
+            'rgb_camera_config': LaunchConfiguration('rgb_camera_config'),
+        }.items())
+
+    sensors_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(pkg, 'launch', 'CPP_sensors_filters.launch.py')),
+        launch_arguments={'use_sim_time': use_sim_time,
+                          'vehicle_model': LaunchConfiguration('vehicle_model'),
+                          'perception_lidar_topic': LaunchConfiguration('perception_lidar_topic'),
+                          'use_radar_sensors': LaunchConfiguration('use_radar_sensors')}.items())
+
+    fastlio_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(pkg, 'launch', 'fastlio_runtime.launch.py')),
+        launch_arguments={
+            'use_sim_time': use_sim_time,
+            'fastlio_history_accumulate': LaunchConfiguration('fastlio_history_accumulate'),
+            'fastlio_history_publish': LaunchConfiguration('fastlio_history_publish'),
+            'fastlio_path_en': LaunchConfiguration('fastlio_path_en'),
+            'fastlio_start': LaunchConfiguration('fastlio_start'),
+            'fastlio_global_backend': LaunchConfiguration('fastlio_global_backend'),
+            'fastlio_params_file': LaunchConfiguration('fastlio_params_file'),
+            'vehicle_model': LaunchConfiguration('vehicle_model'),
+            'fastlio_body_roll': LaunchConfiguration('fastlio_body_roll'),
+            'fastlio_body_pitch': LaunchConfiguration('fastlio_body_pitch'),
+            'fastlio_body_yaw': LaunchConfiguration('fastlio_body_yaw'),
+            'fastlio_lidar_topic': LaunchConfiguration('fastlio_lidar_topic'),
+            'fastlio_imu_topic': LaunchConfiguration('fastlio_imu_topic'),
+            'fastlio_imu_reliable': LaunchConfiguration('fastlio_imu_reliable'),
+            'fastlio_map_file_path': LaunchConfiguration('fastlio_map_file_path'),
+            'fastlio_pcd_save': LaunchConfiguration('fastlio_pcd_save'),
+            'fastlio_reference_pose_assist': LaunchConfiguration('fastlio_reference_pose_assist'),
+            'fastlio_reference_motion_calibration': LaunchConfiguration('fastlio_reference_motion_calibration'),
+            'fastlio_body_x': LaunchConfiguration('fastlio_body_x'),
+            'fastlio_body_y': LaunchConfiguration('fastlio_body_y'),
+            'fastlio_body_z': LaunchConfiguration('fastlio_body_z'),
+        }.items())
+
+    nav_args = {
+        'external_localization': LaunchConfiguration('external_localization'),
+        'vehicle_model': LaunchConfiguration('vehicle_model'),
+        'mission_execution_enabled': LaunchConfiguration('mission_execution_enabled'),
+        'use_scene_mission': LaunchConfiguration('use_scene_mission'),
+        'ego_center_weight': LaunchConfiguration('ego_center_weight'),
+        'ego_center_probe_range': LaunchConfiguration('ego_center_probe_range'),
+        'ego_center_clearance': LaunchConfiguration('ego_center_clearance'),
+        'use_sim_time': use_sim_time,
+        'px4_namespace': px4_namespace,
+        'mission_file': LaunchConfiguration('mission_file'),
+        'ego_map_size_x': LaunchConfiguration('ego_map_size_x'),
+        'ego_map_size_y': LaunchConfiguration('ego_map_size_y'),
+        'ego_map_size_z': LaunchConfiguration('ego_map_size_z'),
+        'ego_local_update_range_xy': LaunchConfiguration('ego_local_update_range_xy'),
+        'ego_local_update_range_z': LaunchConfiguration('ego_local_update_range_z'),
+        'ego_rolling_recenter_threshold': LaunchConfiguration('ego_rolling_recenter_threshold'),
+        'ego_rolling_recenter_threshold_z': LaunchConfiguration('ego_rolling_recenter_threshold_z'),
+        'ego_planning_horizon': LaunchConfiguration('ego_planning_horizon'),
+        'ego_replan_interval': LaunchConfiguration('ego_replan_interval'),
+        'ego_replan_lead_time': LaunchConfiguration('ego_replan_lead_time'),
+        'ego_max_vel': LaunchConfiguration('ego_max_vel'),
+        'ego_lateral_guide': LaunchConfiguration('ego_lateral_guide'),
+        'ego_guide_radius': LaunchConfiguration('ego_guide_radius'),
+        'ego_guide_resolution': LaunchConfiguration('ego_guide_resolution'),
+        'ego_guide_budget_ms': LaunchConfiguration('ego_guide_budget_ms'),
+        'ego_guide_max_climb': LaunchConfiguration('ego_guide_max_climb'),
+        'ego_guide_vertical_weight': LaunchConfiguration('ego_guide_vertical_weight'),
+        'ego_shortcut_confirmation_s': LaunchConfiguration('ego_shortcut_confirmation_s'),
+        'ego_shortcut_min_gain': LaunchConfiguration('ego_shortcut_min_gain'),
+        'ego_shortcut_min_ratio': LaunchConfiguration('ego_shortcut_min_ratio'),
+        'ego_detour_execution_horizon': LaunchConfiguration('ego_detour_execution_horizon'),
+        'ego_max_acc': LaunchConfiguration('ego_max_acc'),
+        'ego_resolution': LaunchConfiguration('ego_resolution'),
+        'ego_inflation': LaunchConfiguration('ego_inflation'),
+        'fastlio_auto_align': LaunchConfiguration('fastlio_auto_align'),
+        'fastlio_history_topic': PythonExpression(["'/inspection_scene/prior_local' if '", LaunchConfiguration('use_scene_mission'), "'.lower() == 'true' else '/fastlio/global_map' if '", LaunchConfiguration('fastlio_global_backend'), "'.lower() == 'true' else '", LaunchConfiguration('fastlio_history_topic'), "'"]),
+        'fastlio_tracking_status_topic': PythonExpression(["'/inspection_scene/history_status' if '", LaunchConfiguration('use_scene_mission'), "'.lower() == 'true' else '/fastlio/global_status' if '", LaunchConfiguration('fastlio_global_backend'), "'.lower() == 'true' else '/fastlio/tracking_status'"]),
+        'fastlio_require_initial_history': PythonExpression(["'false' if '", LaunchConfiguration('fastlio_global_backend'), "'.lower() == 'true' else 'true'"]),
+        'fastlio_odom_topic': LaunchConfiguration('fastlio_odom_topic'),
+        'fastlio_frame': LaunchConfiguration('fastlio_frame'),
+        'fastlio_body_x': LaunchConfiguration('fastlio_body_x'),
+        'fastlio_body_y': LaunchConfiguration('fastlio_body_y'),
+        'fastlio_body_z': LaunchConfiguration('fastlio_body_z'),
+        'fastlio_body_roll': LaunchConfiguration('fastlio_body_roll'),
+        'fastlio_body_pitch': LaunchConfiguration('fastlio_body_pitch'),
+        'fastlio_body_yaw': LaunchConfiguration('fastlio_body_yaw'),
+        'ego_map_fusion_mode': LaunchConfiguration('ego_map_fusion_mode'),
+        'ego_map_history_confidence': LaunchConfiguration('ego_map_history_confidence'),
+        'ego_map_confidence_voxel': LaunchConfiguration('ego_map_confidence_voxel'),
+        'ego_map_free_margin': LaunchConfiguration('ego_map_free_margin'),
+        'ego_map_free_observations': LaunchConfiguration('ego_map_free_observations'),
+        'ego_map_visibility_max_range': LaunchConfiguration('ego_map_visibility_max_range'),
+        'ego_map_visibility_topic': LaunchConfiguration('perception_lidar_topic'),
+        'ego_map_fusion_roi_xy': LaunchConfiguration('ego_map_fusion_roi_xy'),
+        'ego_map_fusion_roi_z': LaunchConfiguration('ego_map_fusion_roi_z'),
+        'ego_map_forward_bias': LaunchConfiguration('ego_map_forward_bias'),
+        'ego_map_history_voxel': LaunchConfiguration('ego_map_history_voxel'),
+        'ego_map_live_voxel': LaunchConfiguration('ego_map_live_voxel'),
+        'ego_map_output_voxel': LaunchConfiguration('ego_map_output_voxel'),
+        'ego_map_history_cache_margin': LaunchConfiguration('ego_map_history_cache_margin'),
+        'ego_map_publish_rate': LaunchConfiguration('ego_map_publish_rate'),
+        'ego_corridor_enabled': LaunchConfiguration('ego_corridor_enabled'),
+        'ego_corridor_forward_m': LaunchConfiguration('ego_corridor_forward_m'),
+        'ego_corridor_backward_m': LaunchConfiguration('ego_corridor_backward_m'),
+        'ego_corridor_radius_xy': LaunchConfiguration('ego_corridor_radius_xy'),
+        'ego_corridor_radius_z': LaunchConfiguration('ego_corridor_radius_z'),
+        'ego_safety_bubble_xy': LaunchConfiguration('ego_safety_bubble_xy'),
+        'ego_safety_bubble_z': LaunchConfiguration('ego_safety_bubble_z'),
+        'ego_corridor_sample_spacing': LaunchConfiguration('ego_corridor_sample_spacing'),
+        'ego_corridor_sample_dt': LaunchConfiguration('ego_corridor_sample_dt'),
+        'ego_corridor_use_goal_fallback': LaunchConfiguration('ego_corridor_use_goal_fallback'),
+        'ego_corridor_goal_change_reset_m': LaunchConfiguration('ego_corridor_goal_change_reset_m'),
+    }
+    navigation_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(pkg, 'launch', 'navigation_ego_fastlio.launch.py')),
+        launch_arguments=nav_args.items())
+
+    rviz_node = Node(
+        package='rviz2', executable='rviz2', name='rviz2', output='screen',
+        # Display the full FAST-LIO map even before PX4/LIO frame alignment is
+        # ready. Planning layers appear in this frame once alignment completes.
+        arguments=['-d', os.path.join(bridge_pkg, 'config', 'ego_planning.rviz'), '-f', 'ego_map'],
+        parameters=[{'use_sim_time': use_sim_time}], condition=IfCondition(rviz))
+
+    return LaunchDescription([
+        vehicle_argument(),
+        DeclareLaunchArgument('use_sim_time', default_value='false'),
+        DeclareLaunchArgument('publish_sensor_clock', default_value='false'),
+        DeclareLaunchArgument('publish_radar_mounts', default_value='true'),
+        DeclareLaunchArgument('use_radar_sensors', default_value='true'),
+        DeclareLaunchArgument('use_rgb_camera', default_value='false'),
+        DeclareLaunchArgument('rgb_camera_config', default_value=camera_default()),
+        DeclareLaunchArgument('px4_namespace', default_value=''),
+        DeclareLaunchArgument('mission_execution_enabled', default_value='true'),
+        DeclareLaunchArgument('use_scene_mission', default_value='false'),
+        DeclareLaunchArgument('external_localization', default_value='false'),
+        DeclareLaunchArgument('fastlio_history_accumulate', default_value=''),
+        DeclareLaunchArgument('fastlio_history_publish', default_value=''),
+        DeclareLaunchArgument('fastlio_path_en', default_value=''),
+        DeclareLaunchArgument('rviz', default_value='true'),
+        DeclareLaunchArgument('mission_file', default_value=os.path.join(pkg, 'mission_file', 'mission.json')),
+
+        # FAST-LIO runtime. Leave false if FAST-LIO is launched separately.
+        DeclareLaunchArgument('fastlio_global_backend', default_value='false'),
+        DeclareLaunchArgument('fastlio_start', default_value='false'),
+        DeclareLaunchArgument('fastlio_params_file', default_value=sensor_default('params_file')),
+        DeclareLaunchArgument('fastlio_lidar_topic', default_value=sensor_default('lidar_topic')),
+        DeclareLaunchArgument('perception_lidar_topic', default_value=sensor_default('perception_topic')),
+        DeclareLaunchArgument('fastlio_imu_topic', default_value=sensor_default('imu_topic')),
+        DeclareLaunchArgument('start_livox_cloud_bridge', default_value=vehicle_default(True, False)),
+        DeclareLaunchArgument('fastlio_imu_reliable', default_value=''),
+        DeclareLaunchArgument('fastlio_map_file_path', default_value=''),
+        DeclareLaunchArgument('fastlio_pcd_save', default_value='true'),
+        DeclareLaunchArgument('fastlio_reference_pose_assist', default_value=''),
+        DeclareLaunchArgument('fastlio_reference_motion_calibration', default_value='auto'),
+        DeclareLaunchArgument('fastlio_auto_align', default_value='true'),
+        DeclareLaunchArgument('fastlio_history_topic', default_value='/Laser_map'),
+        DeclareLaunchArgument('fastlio_odom_topic', default_value='/Odometry'),
+        DeclareLaunchArgument('fastlio_frame', default_value=''),
+        DeclareLaunchArgument('fastlio_body_x', default_value=mount_default('x', 0.0)),
+        DeclareLaunchArgument('fastlio_body_y', default_value=mount_default('y', 0.0)),
+        DeclareLaunchArgument('fastlio_body_z', default_value=mount_default('z', 0.08)),
+        DeclareLaunchArgument('fastlio_body_roll', default_value=mount_default('roll', 0.0)),
+        DeclareLaunchArgument('fastlio_body_pitch', default_value=mount_default('pitch', 0.0)),
+        DeclareLaunchArgument('fastlio_body_yaw', default_value=mount_default('yaw', 0.0)),
+
+        # Map fusion / local ROI.
+        DeclareLaunchArgument('ego_map_fusion_mode', default_value='hybrid'),
+        DeclareLaunchArgument('ego_map_history_confidence', default_value='true'),
+        DeclareLaunchArgument('ego_map_confidence_voxel', default_value='0.30'),
+        DeclareLaunchArgument('ego_map_free_margin', default_value='0.70'),
+        DeclareLaunchArgument('ego_map_free_observations', default_value='3'),
+        DeclareLaunchArgument('ego_map_visibility_max_range', default_value='30.0'),
+        DeclareLaunchArgument('ego_map_fusion_roi_xy', default_value='35.0'),
+        DeclareLaunchArgument('ego_map_fusion_roi_z', default_value='20.0'),
+        DeclareLaunchArgument('ego_map_forward_bias', default_value='0.0'),
+        DeclareLaunchArgument('ego_map_history_voxel', default_value='0.25'),
+        DeclareLaunchArgument('ego_map_live_voxel', default_value='0.15'),
+        DeclareLaunchArgument('ego_map_output_voxel', default_value='0.20'),
+        DeclareLaunchArgument('ego_map_history_cache_margin', default_value='8.0'),
+        DeclareLaunchArgument('ego_map_publish_rate', default_value='20.0'),
+
+        # EGO-style trajectory corridor + local safety bubble.
+        DeclareLaunchArgument('ego_corridor_enabled', default_value='false'),
+        DeclareLaunchArgument('ego_corridor_forward_m', default_value='28.0'),
+        DeclareLaunchArgument('ego_corridor_backward_m', default_value='4.0'),
+        DeclareLaunchArgument('ego_corridor_radius_xy', default_value='6.0'),
+        DeclareLaunchArgument('ego_corridor_radius_z', default_value='4.0'),
+        DeclareLaunchArgument('ego_safety_bubble_xy', default_value='10.0'),
+        DeclareLaunchArgument('ego_safety_bubble_z', default_value='5.0'),
+        DeclareLaunchArgument('ego_corridor_sample_spacing', default_value='0.50'),
+        DeclareLaunchArgument('ego_corridor_sample_dt', default_value='0.05'),
+        DeclareLaunchArgument('ego_corridor_use_goal_fallback', default_value='true'),
+        DeclareLaunchArgument('ego_corridor_goal_change_reset_m', default_value='0.25'),
+
+        # EGO defaults. Override for high-speed profile after validating sensor range/latency.
+        DeclareLaunchArgument('ego_map_size_x', default_value='80.0'),
+        DeclareLaunchArgument('ego_map_size_y', default_value='80.0'),
+        DeclareLaunchArgument('ego_map_size_z', default_value='60.0'),
+        DeclareLaunchArgument('ego_local_update_range_xy', default_value='30.0'),
+        DeclareLaunchArgument('ego_local_update_range_z', default_value='25.0'),
+        DeclareLaunchArgument('ego_rolling_recenter_threshold', default_value='5.0'),
+        DeclareLaunchArgument('ego_rolling_recenter_threshold_z', default_value='2.0'),
+        DeclareLaunchArgument('ego_planning_horizon', default_value='30.0'),
+        DeclareLaunchArgument('ego_replan_interval', default_value='0.5'),
+        DeclareLaunchArgument('ego_replan_lead_time', default_value='2.0'),
+        DeclareLaunchArgument('ego_max_vel', default_value='2.5'),
+        DeclareLaunchArgument('ego_lateral_guide', default_value='true'),
+        DeclareLaunchArgument('ego_guide_radius', default_value='32.0'),
+        DeclareLaunchArgument('ego_guide_resolution', default_value='0.5'),
+        DeclareLaunchArgument('ego_guide_budget_ms', default_value='50.0'),
+        DeclareLaunchArgument('ego_guide_max_climb', default_value='6.0'),
+        DeclareLaunchArgument('ego_guide_vertical_weight', default_value='1.8'),
+        DeclareLaunchArgument('ego_shortcut_confirmation_s', default_value='1.0'),
+        DeclareLaunchArgument('ego_shortcut_min_gain', default_value='0.75'),
+        DeclareLaunchArgument('ego_shortcut_min_ratio', default_value='0.05'),
+        DeclareLaunchArgument('ego_detour_execution_horizon', default_value='12.0'),
+
+        DeclareLaunchArgument('ego_max_acc', default_value='2.0'),
+        DeclareLaunchArgument('ego_resolution', default_value='0.25'),
+        DeclareLaunchArgument('ego_inflation', default_value='0.50'),
+        DeclareLaunchArgument('ego_center_weight', default_value='2.0'),
+        DeclareLaunchArgument('ego_center_probe_range', default_value='5.0'),
+        DeclareLaunchArgument('ego_center_clearance', default_value='1.5'),
+
+        tf_launch,
+        sensors_launch,
+        fastlio_launch,
+        navigation_launch,
+        rviz_node,
+    ])

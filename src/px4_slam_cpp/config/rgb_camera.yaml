@@ -1,0 +1,17 @@
+camera_extrinsics:
+  ros__parameters:
+    # iris_mr20_2mmw.sdf.jinja: camera housing in the base_link FLU frame.
+    parent_frame: base_link
+    camera_frame: mono_rgb_camera_link
+    optical_frame: mono_rgb_optical_frame
+    mount_xyz: [0.28, 0.0, 0.02]
+    mount_rpy: [0.0, 0.0, 0.0]
+    # mono_rgb_camera/model.sdf: sensor origin within the housing.
+    lens_xyz: [0.032, 0.0, 0.0]
+    # Optical +Z forward, +X right, +Y down; housing +X forward, +Y left, +Z up.
+    optical_rpy: [-1.5707963267948966, 0.0, -1.5707963267948966]
+    camera_info_topic: /sim_camera/rgb/camera_info
+    expected_width: 1280
+    expected_height: 720
+    expected_horizontal_fov: 1.5707963267948966
+    camera_info_timeout_s: 3.0

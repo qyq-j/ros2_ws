@@ -1,0 +1,95 @@
+# Physical Mid360S: Livox native acceleration must be converted from g to SI.
+# LiDAR pose in IMU frame: negative of IMU position in LiDAR frame, axes parallel.
+# Livox Mid-360S User Manual v1.0, p22. No simulated aircraft mounting.
+/**:
+  ros__parameters:
+    feature_extract_enable: false
+    point_filter_num: 2
+    max_iteration: 2
+    filter_size_surf: 0.2
+    filter_size_map: 0.2
+    cube_side_length: 400.0
+    runtime_pos_log_enable: false
+    common:
+      lid_topic: /livox/lidar
+      imu_topic: /livox/imu
+      imu_reliable: false
+      time_sync_en: false
+      time_offset_lidar_to_imu: 0.0
+    preprocess:
+      lidar_type: 1
+      scan_line: 4
+      blind: 0.3
+      timestamp_unit: 3
+      scan_rate: 10
+    mapping:
+      acc_cov: 0.1
+      gyr_cov: 0.1
+      b_acc_cov: 0.0001
+      b_gyr_cov: 0.0001
+      fov_degree: 360.0
+      det_range: 100.0
+      extrinsic_est_en: false
+      extrinsic_T:
+      - -0.011
+      - -0.02329
+      - 0.04412
+      extrinsic_R:
+      - 1.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 1.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 1.0
+      strict_local_map_geometry: true
+      max_speed_mps: 20.0
+      max_imu_gap_s: 0.1
+      imu_gap_recovery: true
+      imu_gap_recovery_max_s: 0.5
+      imu_gap_recovery_stable_s: 0.5
+      max_unconstrained_s: 0.5
+      imu_initialization_min_duration_s: 3.0
+      imu_initialization_min_samples: 600
+      startup_stable_s: 5.0
+      startup_min_frames: 50
+      startup_max_gap_s: 0.25
+      startup_max_speed_mps: 0.1
+      startup_max_gyro_radps: 0.05
+      startup_max_accel_error_mps2: 0.5
+      startup_max_position_span_m: 0.15
+      startup_max_angle_span_rad: 0.05
+      min_effective_points: 20
+      min_effective_ratio: 0.05
+      degeneracy_eigen_ratio: 0.01
+      long_run_recovery: true
+      # /Laser_map publishes the archive overview; the generic 0.50 m default
+      # is too sparse for nearby hardware inspection. This affects the preview,
+      # independently of the 0.20 m matching/history-map voxel sizes above.
+      history_overview_leaf_m: 0.10
+      history_overview_points: 500000
+      reference_pose_assist: false
+      reference_motion_calibration: false
+      reference_velocity_assist: false
+      reference_lidar_outage_assist: false
+      reference_submap_recovery: false
+      reference_odometry_topic: ''
+      reference_state_topic: ''
+      reference_body_translation:
+      - 0.0
+      - 0.0
+      - 0.0
+      reference_body_rpy:
+      - 0.0
+      - 0.0
+      - 0.0
+    publish:
+      path_en: true
+      scan_publish_en: true
+      dense_publish_en: true
+      scan_bodyframe_pub_en: true
+    pcd_save:
+      pcd_save_en: false
+      interval: -1

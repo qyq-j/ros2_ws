@@ -1,0 +1,140 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Color: 120; 120; 120
+      Line Style:
+        Line Width: 0.03
+      Cell Size: 5
+      Plane Cell Count: 30
+      Reference Frame: <Fixed Frame>
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Map
+      Enabled: true
+      Topic:
+        Value: /sc/map
+        Depth: 5
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+      Style: Points
+      Size (Pixels): 2
+      Color Transformer: RGB8
+    - Class: rviz_default_plugins/PointCloud2
+      Name: GICP result - cyan
+      Enabled: true
+      Topic:
+        Value: /sc/query_aligned
+        Depth: 5
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+      Style: Points
+      Size (Pixels): 3
+      Color Transformer: RGB8
+    - Class: rviz_default_plugins/PointCloud2
+      Name: SC initial - orange
+      Enabled: true
+      Topic:
+        Value: /sc/query_raw
+        Depth: 5
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+      Style: Points
+      Size (Pixels): 2
+      Color Transformer: RGB8
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Candidate region centers - purple
+      Enabled: true
+      Topic:
+        Value: /sc/candidate_regions
+        Depth: 1
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+      Style: Points
+      Size (Pixels): 10
+      Color Transformer: RGB8
+    - Class: rviz_default_plugins/Pose
+      Name: Latest map pose - local tracking
+      Enabled: true
+      Topic:
+        Value: /localization/current_pose
+        Depth: 5
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+      Shape: Arrow
+      Color: 255; 70; 70
+      Alpha: 1
+      Shaft Length: 1
+      Shaft Radius: 0.1
+      Head Length: 0.4
+      Head Radius: 0.25
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Latest lidar scan
+      Enabled: false
+      Topic:
+        Value: /cloud_registered
+        Depth: 1
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+      Style: Points
+      Size (Pixels): 2
+      Color Transformer: FlatColor
+      Color: 255; 180; 30
+      Decay Time: 0
+    - Class: rviz_default_plugins/Image
+      Name: RGB camera
+      Enabled: true
+      Topic:
+        Value: /sim_camera/rgb/image_raw
+        Depth: 1
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+      Transport Hint: raw
+    - Class: rviz_default_plugins/Image
+      Name: Stereo left
+      Enabled: false
+      Topic:
+        Value: /sim_camera/stereo/left/image_raw
+        Depth: 1
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+      Transport Hint: raw
+    - Class: rviz_default_plugins/Image
+      Name: Stereo right
+      Enabled: false
+      Topic:
+        Value: /sim_camera/stereo/right/image_raw
+        Depth: 1
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+      Transport Hint: raw
+  Enabled: true
+  Global Options:
+    Fixed Frame: map
+    Frame Rate: 30
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 70
+      Focal Point:
+        X: 0
+        Y: -5
+        Z: -5
+      Pitch: 0.55
+      Yaw: 0.9
+      Name: Current View
+Window Geometry:
+  Height: 900
+  Width: 1400

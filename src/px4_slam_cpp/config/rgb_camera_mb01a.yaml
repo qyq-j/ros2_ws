@@ -1,0 +1,15 @@
+camera_extrinsics:
+  ros__parameters:
+    # Verified against MB-01A.sdf and mono_rgb_camera/model.sdf.
+    parent_frame: base_link
+    camera_frame: mono_rgb_camera_link
+    optical_frame: mono_rgb_optical_frame
+    mount_xyz: [0.08, 0.0, 0.02]
+    mount_rpy: [0.0, 0.0, 0.0]
+    lens_xyz: [0.032, 0.0, 0.0]
+    optical_rpy: [-1.5707963267948966, 0.0, -1.5707963267948966]
+    camera_info_topic: /sim_camera/rgb/camera_info
+    expected_width: 1280
+    expected_height: 720
+    expected_horizontal_fov: 1.5707963267948966
+    camera_info_timeout_s: 3.0

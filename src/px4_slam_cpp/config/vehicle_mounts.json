@@ -1,0 +1,24 @@
+{
+  "iris_mr20_2mmw": {
+    "base_to_fastlio_body": [
+      0.0,
+      0.0,
+      0.08,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "camera_config": "rgb_camera.yaml"
+  },
+  "MB-01A": {
+    "base_to_fastlio_body": [
+      0.08,
+      0.0,
+      0.08,
+      0.0,
+      0.122173048,
+      0.0
+    ],
+    "camera_config": "rgb_camera_mb01a.yaml"
+  }
+}

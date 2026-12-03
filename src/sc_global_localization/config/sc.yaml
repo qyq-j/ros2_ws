@@ -1,0 +1,16 @@
+sc_global_localizer:
+  ros__parameters:
+    cloud_topic: /cloud_registered_body
+    odom_topic: /Odometry
+    map_frame: map
+    query_frames: 10
+    query_leaf: 0.05
+    timeout_seconds: 25.0
+    candidate_regions: 6
+    region_separation: 8.0
+    seed_translation_step: 2.0
+    proposal_max_distance: 0.7
+    cc_alpha: 0.4
+    ring_top: 80
+    coarse_radius_m: 25.0
+    fine_radius_m: 10.0

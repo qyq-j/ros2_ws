@@ -1,0 +1,13 @@
+# PX4 console script for the MB-01A confined-space profile.
+# Apply while disarmed. This file is never run by the ROS launch automatically.
+# Centre clearance = 0.40 m conservative body radius + 0.20 m outer margin.
+# This is a static margin, not the speed-dependent braking distance.
+param set MPC_POS_MODE 4
+param set CP_DIST 0.60
+param set CP_DELAY 0.4
+param set CP_LOOKAHEAD 0.6
+param set CP_GO_NO_DATA 0
+param set CP_GUIDE_ANG 0
+param set MPC_VEL_MANUAL 1.5
+param set MPC_VEL_MAN_SIDE -1
+param set MPC_VEL_MAN_BACK -1

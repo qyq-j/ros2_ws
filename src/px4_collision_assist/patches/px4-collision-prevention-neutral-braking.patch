@@ -1,0 +1,266 @@
+diff --git a/src/lib/collision_prevention/CollisionPrevention.cpp b/src/lib/collision_prevention/CollisionPrevention.cpp
+index 51532941fc..ad78ee86ce 100644
+--- a/src/lib/collision_prevention/CollisionPrevention.cpp
++++ b/src/lib/collision_prevention/CollisionPrevention.cpp
+@@ -197,9 +197,7 @@ void CollisionPrevention::_calculateConstrainedSetpoint(Vector2f &setpoint_accel
+ 
+ 	const bool is_stick_deflected = setpoint_length > 0.001f;
+ 
+-	if (_obstacle_data_present && is_stick_deflected) {
+-
+-		_transformSetpoint(setpoint_accel);
++	if (_obstacle_data_present) {
+ 
+ 		// No velocity correction is needed unless a bin supplies a braking
+ 		// constraint. If all observed bins are at/below the sensor minimum,
+@@ -213,8 +211,16 @@ void CollisionPrevention::_calculateConstrainedSetpoint(Vector2f &setpoint_accel
+ 
+ 		Vector2f constr_accel_setpoint{};
+ 
+-		if (_checkSetpointDirectionFeasability()) {
+-			constr_accel_setpoint = _constrainAccelerationSetpoint(setpoint_length);
++		// Releasing the stick removes intent, not inertia. Keep velocity
++		// compensation active while coasting, including fresh measured motion
++		// when lookahead is enabled. Only the stick-dependent guidance/scaling
++		// needs a nonzero direction; never reuse the previous stick direction.
++		if (is_stick_deflected) {
++			_transformSetpoint(setpoint_accel);
++
++			if (_checkSetpointDirectionFeasability()) {
++				constr_accel_setpoint = _constrainAccelerationSetpoint(setpoint_length);
++			}
+ 		}
+ 
+ 		setpoint_accel = constr_accel_setpoint + vel_comp_accel * vel_comp_accel_dir;
+diff --git a/src/lib/collision_prevention/CollisionPreventionTest.cpp b/src/lib/collision_prevention/CollisionPreventionTest.cpp
+index de7d7976f7..b2b601218c 100644
+--- a/src/lib/collision_prevention/CollisionPreventionTest.cpp
++++ b/src/lib/collision_prevention/CollisionPreventionTest.cpp
+@@ -223,6 +223,57 @@ TEST_F(CollisionPreventionTest, lookaheadDropsInvalidOrStaleVelocity)
+ 	EXPECT_FLOAT_EQ(reverse(0), -1.f);
+ }
+ 
++TEST_F(CollisionPreventionTest, neutralStickBrakesClosingVelocityReference)
++{
++	LookaheadCollisionPrevention cp(0.f);
++	cp.front(61);
++	Vector2f neutral{};
++	cp.modifySetpoint(neutral, Vector2f(.2f, 0.f));
++	ASSERT_TRUE(neutral.isAllFinite());
++	EXPECT_LT(neutral(0), 0.f);
++	EXPECT_FLOAT_EQ(neutral(1), 0.f);
++}
++
++TEST_F(CollisionPreventionTest, neutralStickBrakesFreshMeasuredInertia)
++{
++	LookaheadCollisionPrevention cp(.6f);
++	cp.front(61);
++	cp.measured(.2f, true, cp.now);
++	Vector2f neutral{};
++	cp.modifySetpoint(neutral, Vector2f{});
++	ASSERT_TRUE(neutral.isAllFinite());
++	EXPECT_LT(neutral(0), 0.f);
++	EXPECT_FLOAT_EQ(neutral(1), 0.f);
++}
++
++TEST_F(CollisionPreventionTest, neutralStickDoesNotRepelAtRestOrBrakeEscape)
++{
++	LookaheadCollisionPrevention cp(.6f);
++	cp.front(40);
++	for (const float speed : {0.f, -.2f}) {
++		cp.measured(speed, true, cp.now);
++		Vector2f neutral{};
++		cp.modifySetpoint(neutral, Vector2f(speed, 0.f));
++		EXPECT_EQ(neutral, Vector2f{});
++	}
++}
++
++TEST_F(CollisionPreventionTest, neutralStickIgnoresStaleMeasuredInertia)
++{
++	LookaheadCollisionPrevention cp(.6f);
++	cp.front(61);
++	for (const auto timestamp : {cp.now - 301_ms, cp.now + 1_ms}) {
++		cp.measured(.2f, true, timestamp);
++		Vector2f neutral{};
++		cp.modifySetpoint(neutral, Vector2f{});
++		EXPECT_EQ(neutral, Vector2f{});
++	}
++	cp.measured(.2f, false, cp.now);
++	Vector2f neutral{};
++	cp.modifySetpoint(neutral, Vector2f{});
++	EXPECT_EQ(neutral, Vector2f{});
++}
++
+ TEST_F(CollisionPreventionTest, behaviorOff)
+ {
+ 	// GIVEN: a simple setup condition
+diff --git a/src/modules/flight_mode_manager/tasks/Utility/CMakeLists.txt b/src/modules/flight_mode_manager/tasks/Utility/CMakeLists.txt
+index c12356658b..a188664776 100644
+--- a/src/modules/flight_mode_manager/tasks/Utility/CMakeLists.txt
++++ b/src/modules/flight_mode_manager/tasks/Utility/CMakeLists.txt
+@@ -41,3 +41,4 @@ target_link_libraries(FlightTaskUtility PUBLIC FlightTask hysteresis SlewRate St
+ target_include_directories(FlightTaskUtility PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+ 
+ px4_add_functional_gtest(SRC StickTiltXYTest.cpp LINKLIBS FlightTaskUtility)
++px4_add_functional_gtest(SRC StickAccelerationXYTest.cpp LINKLIBS FlightTaskUtility CollisionPrevention)
+diff --git a/src/modules/flight_mode_manager/tasks/Utility/StickAccelerationXYTest.cpp b/src/modules/flight_mode_manager/tasks/Utility/StickAccelerationXYTest.cpp
+new file mode 100644
+index 0000000000..1feb6f189c
+--- /dev/null
++++ b/src/modules/flight_mode_manager/tasks/Utility/StickAccelerationXYTest.cpp
+@@ -0,0 +1,155 @@
++/****************************************************************************
++ *
++ *   Copyright (C) 2024 PX4 Development Team. All rights reserved.
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ *
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in
++ *    the documentation and/or other materials provided with the
++ *    distribution.
++ * 3. Neither the name PX4 nor the names of its contributors may be
++ *    used to endorse or promote products derived from this software
++ *    without specific prior written permission.
++ *
++ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
++ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
++ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
++ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
++ * COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
++ * INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
++ * BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS
++ * OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED
++ * AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
++ * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
++ * ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
++ * POSSIBILITY OF SUCH DAMAGE.
++ *
++ ****************************************************************************/
++
++#include <gtest/gtest.h>
++#include "StickAccelerationXY.hpp"
++#include <uORB/Publication.hpp>
++#include <uORB/topics/obstacle_distance.h>
++#include <uORB/topics/vehicle_attitude.h>
++#include <uORB/topics/vehicle_local_position.h>
++
++using namespace matrix;
++
++class StickAccelerationXYTest : public ::testing::Test
++{
++public:
++	void SetUp() override
++	{
++#if defined(ENABLE_LOCKSTEP_SCHEDULER)
++		// A standalone lockstep binary starts at zero, which deliberately
++		// fails the production "timestamp > 0" measured-velocity guard.
++		const timespec now{10, 0};
++		ASSERT_EQ(px4_clock_settime(CLOCK_MONOTONIC, &now), 0);
++#endif
++		param_control_autosave(false);
++		param_reset_all();
++		set(px4::params::CP_DIST, .6f);
++		set(px4::params::CP_DELAY, .4f);
++		set(px4::params::CP_LOOKAHEAD, .6f);
++		set(px4::params::CP_GUIDE_ANG, 0.f);
++		set(px4::params::MPC_VEL_MAN_SIDE, -1.f);
++		set(px4::params::MPC_VEL_MAN_BACK, -1.f);
++		set(px4::params::MPC_ACC_HOR, 3.f);
++		set(px4::params::MPC_JERK_MAX, 8.f);
++		set(px4::params::MPC_XY_P, .95f);
++		set(px4::params::MPC_XY_VEL_P_ACC, 1.8f);
++	}
++
++	void set(px4::params id, float value) { ASSERT_EQ(param_set(param_handle(id), &value), 0); }
++
++	void observe(uint16_t front_cm, float measured_vx)
++	{
++		const hrt_abstime now = hrt_absolute_time();
++		obstacle_distance_s obstacle{};
++		obstacle.timestamp = now;
++		obstacle.frame = obstacle_distance_s::MAV_FRAME_BODY_FRD;
++		obstacle.increment = 5;
++		obstacle.min_distance = 20;
++		obstacle.max_distance = 3000;
++
++		for (auto &distance : obstacle.distances) { distance = 3001; }
++
++		obstacle.distances[0] = front_cm;
++		_obstacle_pub.publish(obstacle);
++		vehicle_local_position_s local{};
++		local.timestamp = now;
++		local.v_xy_valid = true;
++		local.vx = measured_vx;
++		_velocity_pub.publish(local);
++		vehicle_attitude_s attitude{};
++		attitude.timestamp = now;
++		attitude.q[0] = 1.f;
++		_attitude_pub.publish(attitude);
++		takeoff_status_s takeoff{};
++		takeoff.tilt_limit = .7f;
++		_takeoff_pub.publish(takeoff);
++	}
++
++protected:
++	uORB::Publication<obstacle_distance_s> _obstacle_pub{ORB_ID(obstacle_distance)};
++	uORB::Publication<vehicle_local_position_s> _velocity_pub{ORB_ID(vehicle_local_position)};
++	uORB::Publication<vehicle_attitude_s> _attitude_pub{ORB_ID(vehicle_attitude)};
++	uORB::Publication<takeoff_status_s> _takeoff_pub{ORB_ID(takeoff_status)};
++};
++
++TEST_F(StickAccelerationXYTest, neutralStickPreservesMeasuredBrakingThroughDragAndJerk)
++{
++	// The velocity reference can already be zero while the vehicle is still
++	// closing. Check the actual generator, including drag and jerk limiting,
++	// at both the confined-space speed and the observed flight-log limits.
++	for (const float speed_limit : {1.5f, 3.f, 5.f, 7.f, 10.f}) {
++		SCOPED_TRACE(speed_limit);
++		set(px4::params::MPC_VEL_MANUAL, speed_limit);
++		StickAccelerationXY stick(nullptr);
++		stick.resetVelocity(Vector2f{});
++		stick.resetAcceleration(Vector2f{});
++		observe(61, .2f);
++		stick.generateSetpoints(Vector2f{}, 0.f, 0.f, Vector3f{}, Vector2f(.2f, 0.f), .02f);
++		Vector3f position{}, velocity{}, acceleration{};
++		stick.getSetpoints(position, velocity, acceleration);
++		ASSERT_TRUE(velocity.isAllFinite());
++		ASSERT_TRUE(acceleration.isAllFinite());
++		EXPECT_LT(velocity(0), 0.f);
++		EXPECT_LT(acceleration(0), 0.f);
++		EXPECT_FLOAT_EQ(velocity(1), 0.f);
++	}
++}
++
++TEST_F(StickAccelerationXYTest, neutralStickRemainsIdleAtRest)
++{
++	set(px4::params::MPC_VEL_MANUAL, 3.f);
++	StickAccelerationXY stick(nullptr);
++	stick.resetVelocity(Vector2f{});
++	stick.resetAcceleration(Vector2f{});
++	observe(40, 0.f);
++	stick.generateSetpoints(Vector2f{}, 0.f, 0.f, Vector3f{}, Vector2f{}, .02f);
++	Vector3f position{}, velocity{}, acceleration{};
++	stick.getSetpoints(position, velocity, acceleration);
++	EXPECT_EQ(Vector2f(velocity), Vector2f{});
++	EXPECT_EQ(Vector2f(acceleration), Vector2f{});
++}
++
++TEST_F(StickAccelerationXYTest, reverseEscapeRemainsAvailable)
++{
++	set(px4::params::MPC_VEL_MANUAL, 3.f);
++	StickAccelerationXY stick(nullptr);
++	stick.resetVelocity(Vector2f(-.2f, 0.f));
++	stick.resetAcceleration(Vector2f{});
++	observe(40, -.2f);
++	stick.generateSetpoints(Vector2f(-1.f, 0.f), 0.f, 0.f, Vector3f{}, Vector2f(-.2f, 0.f), .02f);
++	Vector3f position{}, velocity{}, acceleration{};
++	stick.getSetpoints(position, velocity, acceleration);
++	ASSERT_TRUE(velocity.isAllFinite());
++	EXPECT_LT(velocity(0), -.2f);
++	EXPECT_LT(acceleration(0), 0.f);
++}

@@ -1,0 +1,94 @@
+Panels:
+- Class: rviz_common/Displays
+  Name: Displays
+- Class: rviz_common/Tool Properties
+  Name: Tool Properties
+- Class: rviz_common/Views
+  Name: Views
+Visualization Manager:
+  Class: ''
+  Displays:
+  - Class: rviz_default_plugins/Grid
+    Name: Grid
+    Enabled: true
+  - Class: rviz_default_plugins/PointCloud2
+    Name: Accumulated survey map
+    Enabled: true
+    Topic:
+      Value: /Laser_map
+      Reliability Policy: Reliable
+      Durability Policy: Volatile
+      Depth: 1
+    Position Transformer: XYZ
+    Color Transformer: AxisColor
+    Axis: Z
+    Style: Points
+    Size (Pixels): 2
+    Decay Time: 0
+  - Class: rviz_default_plugins/PointCloud2
+    Name: Current registered scan
+    Enabled: true
+    Topic:
+      Value: /cloud_registered
+      Reliability Policy: Best Effort
+      Durability Policy: Volatile
+      Depth: 1
+    Position Transformer: XYZ
+    Color Transformer: FlatColor
+    Color: 255; 160; 40
+    Style: Points
+    Size (Pixels): 3
+    Decay Time: 0
+  - Class: rviz_default_plugins/Path
+    Name: Survey trajectory
+    Enabled: true
+    Topic:
+      Value: /survey/preview_path
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+      Depth: 1
+    Color: 255; 80; 220
+    Line Style: Lines
+    Line Width: 0.08
+    Buffer Length: 1
+  Enabled: true
+  Global Options:
+    Background Color: 48; 48; 48
+    Fixed Frame: camera_init
+    Frame Rate: 30
+  Name: root
+  Tools:
+  - Class: rviz_default_plugins/Interact
+  - Class: rviz_default_plugins/MoveCamera
+  Transformation:
+    Current:
+      Class: rviz_default_plugins/TF
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 90
+      Enable Stereo Rendering:
+        Stereo Eye Separation: 0.05999999865889549
+        Stereo Focal Distance: 1
+        Swap Stereo Eyes: false
+        Value: false
+      Focal Point:
+        X: 0
+        Y: 0
+        Z: 5
+      Focal Shape Fixed Size: true
+      Focal Shape Size: 0.05000000074505806
+      Invert Z Axis: false
+      Name: Current View
+      Near Clip Distance: 0.009999999776482582
+      Pitch: 1.319796085357666
+      Target Frame: <Fixed Frame>
+      Value: Orbit (rviz)
+      Yaw: 4.771771430969238
+    Saved: null
+Window Geometry:
+  Width: 1440
+  Height: 900
+  Hide Left Dock: false
+  Hide Right Dock: true

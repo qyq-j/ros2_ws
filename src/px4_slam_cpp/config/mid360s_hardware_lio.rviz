@@ -1,0 +1,110 @@
+Panels:
+- Class: rviz_common/Displays
+  Name: Displays
+- Class: rviz_common/Views
+  Name: Views
+Visualization Manager:
+  Class: ''
+  Displays:
+  - Class: rviz_default_plugins/Grid
+    Name: LIO grid
+    Enabled: true
+    Alpha: 0.3
+    Color: 140; 140; 140
+    Cell Size: 1
+    Plane: XY
+    Plane Cell Count: 30
+    Reference Frame: <Fixed Frame>
+  - Class: rviz_default_plugins/PointCloud2
+    Name: Accumulated map /Laser_map
+    Enabled: true
+    Topic:
+      Value: /Laser_map
+      Reliability Policy: Reliable
+      Durability Policy: Volatile
+      History Policy: Keep Last
+      Depth: 1
+    Alpha: 1
+    Position Transformer: XYZ
+    Color Transformer: FlatColor
+    Color: 180; 210; 255
+    Style: Points
+    Size (Pixels): 3
+    Decay Time: 0
+    Selectable: true
+    Use Fixed Frame: true
+  - Class: rviz_default_plugins/PointCloud2
+    Name: Current scan /cloud_registered
+    Enabled: true
+    Topic:
+      Value: /cloud_registered
+      Reliability Policy: Best Effort
+      Durability Policy: Volatile
+      History Policy: Keep Last
+      Depth: 1
+    Alpha: 1
+    Position Transformer: XYZ
+    Color Transformer: FlatColor
+    Color: 255; 170; 50
+    Style: Points
+    Size (Pixels): 2
+    Decay Time: 0.2
+    Selectable: true
+    Use Fixed Frame: true
+  - Class: rviz_default_plugins/PointCloud2
+    Name: Live horizontal obstacle returns
+    Enabled: true
+    Topic:
+      Value: /local_obstacle_mapper/occupied_cloud
+      Reliability Policy: Best Effort
+      Durability Policy: Volatile
+      History Policy: Keep Last
+      Depth: 1
+    Alpha: 1
+    Position Transformer: XYZ
+    Color Transformer: FlatColor
+    Color: 255; 50; 60
+    Style: Points
+    Size (Pixels): 5
+    Decay Time: 0.2
+    Use Fixed Frame: true
+  - Class: rviz_default_plugins/Path
+    Name: LIO trajectory /path
+    Enabled: true
+    Topic:
+      Value: /path
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+      History Policy: Keep Last
+      Depth: 1
+    Color: 0; 255; 190
+    Line Style: Lines
+    Line Width: 0.04
+    Buffer Length: 1
+  Enabled: true
+  Global Options:
+    Background Color: 35; 37; 42
+    Fixed Frame: camera_init
+    Frame Rate: 20
+  Name: Physical Mid360S FAST-LIO2
+  Tools:
+  - Class: rviz_default_plugins/Interact
+  - Class: rviz_default_plugins/MoveCamera
+  - Class: rviz_default_plugins/Select
+  - Class: rviz_default_plugins/FocusCamera
+  Transformation:
+    Current:
+      Class: rviz_default_plugins/TF
+    Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Name: Orbit
+      Distance: 15
+      Pitch: 0.8
+      Yaw: 0.7
+      Target Frame: <Fixed Frame>
+      Focal Point:
+        X: 0
+        Y: 0
+        Z: 0

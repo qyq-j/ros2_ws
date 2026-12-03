@@ -1,0 +1,119 @@
+Panels:
+- Class: rviz_common/Displays
+  Name: Displays
+- Class: rviz_common/Views
+  Name: Views
+Visualization Manager:
+  Class: ''
+  Global Options:
+    Fixed Frame: inspection_map
+    Background Color: 35; 35; 35
+    Frame Rate: 10
+  Displays:
+  - Class: rviz_default_plugins/Grid
+    Name: Grid
+    Enabled: true
+    Cell Size: 1
+  - Class: rviz_default_plugins/PointCloud2
+    Name: Reference map - gray
+    Enabled: true
+    Topic:
+      Value: /btc/reference_cloud
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+      History Policy: Keep Last
+      Depth: 1
+    Color Transformer: FlatColor
+    Color: 150; 150; 150
+    Position Transformer: XYZ
+    Style: Points
+    Size (Pixels): 2
+    Decay Time: 0
+  - Class: rviz_default_plugins/PointCloud2
+    Name: Candidate submap - green
+    Enabled: true
+    Topic:
+      Value: /btc/candidate_cloud
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+      Depth: 1
+    Color Transformer: FlatColor
+    Color: 50; 255; 70
+    Position Transformer: XYZ
+    Style: Points
+    Size (Pixels): 3
+    Decay Time: 0
+  - Class: rviz_default_plugins/PointCloud2
+    Name: BTC initial alignment - orange
+    Enabled: false
+    Topic:
+      Value: /btc/initial_alignment
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+      Depth: 1
+    Color Transformer: FlatColor
+    Color: 255; 130; 20
+    Position Transformer: XYZ
+    Style: Points
+    Size (Pixels): 3
+    Decay Time: 0
+  - Class: rviz_default_plugins/PointCloud2
+    Name: ICP result - cyan - NOT confirmation
+    Enabled: true
+    Topic:
+      Value: /btc/icp_alignment
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+      Depth: 1
+    Color Transformer: FlatColor
+    Color: 0; 230; 255
+    Position Transformer: XYZ
+    Style: Points
+    Size (Pixels): 3
+    Decay Time: 0
+  - Class: rviz_default_plugins/Marker
+    Name: Matched vertex residuals - purple
+    Enabled: true
+    Topic:
+      Value: /btc/match_links
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+      Depth: 1
+  - Class: rviz_default_plugins/Marker
+    Name: Matching state
+    Enabled: true
+    Topic:
+      Value: /btc/state_marker
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+      Depth: 1
+  - Class: rviz_default_plugins/Pose
+    Name: Last confirmed global pose
+    Enabled: true
+    Topic:
+      Value: /global_pose
+      Reliability Policy: Reliable
+      Durability Policy: Volatile
+      Depth: 1
+    Shape: Arrow
+    Color: 255; 255; 0
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 60
+      Focal Point:
+        X: 0
+        Y: 0
+        Z: 0
+      Pitch: 0.7
+      Yaw: 0.8
+  Tools:
+  - Class: rviz_default_plugins/MoveCamera
+  - Class: rviz_default_plugins/Interact
+    Hide Inactive Objects: true
+  - Class: rviz_default_plugins/Select
+  - Class: rviz_default_plugins/FocusCamera
+  - Class: rviz_default_plugins/Measure
+Window Geometry:
+  Width: 1100
+  Height: 760

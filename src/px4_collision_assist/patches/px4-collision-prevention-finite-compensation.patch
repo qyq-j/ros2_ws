@@ -1,0 +1,82 @@
+diff --git a/src/lib/collision_prevention/CollisionPrevention.cpp b/src/lib/collision_prevention/CollisionPrevention.cpp
+index 7e04629915..395e778494 100644
+--- a/src/lib/collision_prevention/CollisionPrevention.cpp
++++ b/src/lib/collision_prevention/CollisionPrevention.cpp
+@@ -193,7 +193,11 @@ void CollisionPrevention::_calculateConstrainedSetpoint(Vector2f &setpoint_accel
+ 
+ 		_transformSetpoint(setpoint_accel);
+ 
+-		float vel_comp_accel = INFINITY;
++		// No velocity correction is needed unless a bin supplies a braking
++		// constraint. If all observed bins are at/below the sensor minimum,
++		// the search below has no candidate. INFINITY * a zero direction would
++		// produce NaN and permanently poison the manual velocity integrator.
++		float vel_comp_accel = 0.f;
+ 		Vector2f vel_comp_accel_dir{};
+ 
+ 		_getVelocityCompensationAcceleration(_vehicle_yaw, setpoint_vel, now,
+diff --git a/src/lib/collision_prevention/CollisionPreventionTest.cpp b/src/lib/collision_prevention/CollisionPreventionTest.cpp
+index aa98ef821d..34c8bd2ec1 100644
+--- a/src/lib/collision_prevention/CollisionPreventionTest.cpp
++++ b/src/lib/collision_prevention/CollisionPreventionTest.cpp
+@@ -103,6 +103,60 @@ TEST_F(CollisionPreventionTest, behaviorOff)
+ 	EXPECT_FALSE(cp.is_active());
+ }
+ 
++TEST_F(CollisionPreventionTest, belowMinimumRangeThenClearEscapeRemainsFinite)
++{
++	TestCollisionPrevention cp;
++	const float clearance = .5f;
++	const float manual_speed = 1.5f;
++	const float guide_angle = 0.f;
++	param_set(param_handle(px4::params::CP_DIST), &clearance);
++	param_set(param_handle(px4::params::MPC_VEL_MANUAL), &manual_speed);
++	param_set(param_handle(px4::params::CP_GUIDE_ANG), &guide_angle);
++	cp.paramsChanged();
++
++	obstacle_distance_s message{};
++	message.frame = obstacle_distance_s::MAV_FRAME_BODY_FRD;
++	message.increment = bin_size;
++	message.min_distance = 20;
++	message.max_distance = 3000;
++	orb_advert_t publisher = orb_advertise(ORB_ID(obstacle_distance), &message);
++	ASSERT_NE(publisher, nullptr);
++
++	// Recorded incident: every bin went 21 -> 19 -> 21 cm while minimum
++	// range stayed 20 cm. One bad acceleration then poisoned integrated
++	// velocity, even after all rays returned to a clear 29.89 m.
++	Vector2f velocity{.1f, -.1f};
++	for (const uint16_t distance : {21, 19, 20, 0, 21, 2989}) {
++		for (auto &bin : message.distances) {
++			bin = distance;
++		}
++
++		message.timestamp = hrt_absolute_time();
++		orb_publish(ORB_ID(obstacle_distance), publisher, &message);
++		Vector2f acceleration{-.4f, -.9f};
++		cp.modifySetpoint(acceleration, velocity);
++		ASSERT_TRUE(acceleration.isAllFinite()) << "range=" << distance;
++		velocity += acceleration * .02f;
++		ASSERT_TRUE(velocity.isAllFinite());
++	}
++
++	// A close wall must still constrain approach and allow the observed
++	// opposite direction. No missing/unknown bins are made clear here.
++	message.distances[0] = 40;
++	message.timestamp = hrt_absolute_time();
++	orb_publish(ORB_ID(obstacle_distance), publisher, &message);
++	Vector2f forward{1.f, 0.f};
++	cp.modifySetpoint(forward, Vector2f{});
++	EXPECT_TRUE(forward.isAllFinite());
++	EXPECT_LE(forward(0), 0.f);
++	Vector2f reverse{-1.f, 0.f};
++	cp.modifySetpoint(reverse, Vector2f{});
++	EXPECT_TRUE(reverse.isAllFinite());
++	EXPECT_FLOAT_EQ(reverse(0), -1.f);
++	EXPECT_FLOAT_EQ(reverse(1), 0.f);
++	orb_unadvertise(publisher);
++}
++
+ TEST_F(CollisionPreventionTest, noSensorData)
+ {
+ 	// GIVEN: a simple setup condition

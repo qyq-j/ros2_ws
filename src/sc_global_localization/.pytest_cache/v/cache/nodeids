@@ -1,0 +1,14 @@
+[
+  "tests/test_recovery_policy.py::RecoveryTests::test_bounded_recovery_requires_verified_distinct_alignments",
+  "tests/test_recovery_policy.py::RecoveryTests::test_handoff_waits_for_new_seed_and_independent_alignments",
+  "tests/test_recovery_policy.py::RecoveryTests::test_initialization_timeout_and_recovery_seed",
+  "tests/test_recovery_policy.py::RecoveryTests::test_loss_and_timeout_restart_global_search",
+  "tests/test_recovery_policy.py::RecoveryTests::test_no_handoff_without_live_localizer",
+  "tests/test_recovery_policy.py::RecoveryTests::test_stale_health_cannot_accept_new_seed",
+  "tests/test_recovery_policy.py::RecoveryTests::test_transient_failure_does_not_restart_global_search",
+  "tests/test_sc_management.py::ManagedTests::test_ambiguous_result_clears_confirmations_without_handoff",
+  "tests/test_sc_management.py::ManagedTests::test_bad_prior_falls_back_and_similar_distant_candidate_is_flagged",
+  "tests/test_sc_management.py::ManagedTests::test_control_change_invalidates_pending_hypothesis",
+  "tests/test_sc_management.py::ManagedTests::test_full_offset_handoff_preserves_query_time",
+  "tests/test_sc_management.py::ManagedTests::test_late_worker_result_from_old_epoch_is_discarded"
+]

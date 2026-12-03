@@ -1,0 +1,54 @@
+uav_vio_fusion:
+  ros__parameters:
+    lio_child_frame: body
+    vio_child_frame: imu0
+    # All three inputs must describe the same physical IMU origin and axes.
+    # Set a frame ID to validate the raw IMU header as well.
+    imu_frame_id: ''
+    inputs_share_body: true
+
+    # LIO is the primary update. VIO is an optional correction and may be
+    # missing, late or rejected without stopping the LIO output.
+    lio_timeout_s: 0.3
+    vio_timeout_s: 0.3
+    # VIO may only drive the filter alone after LIO has been silent this long.
+    lio_output_timeout_s: 0.25
+    # Small hold-back so a VIO sample with the same/earlier stamp can be
+    # processed in order without delaying the LIO output much.
+    reorder_window_s: 0.025
+    max_vio_lag_s: 0.05
+    max_vio_lead_s: 0.05
+    allow_vio_only: true
+
+    # After a VIO gap/restart, require this many consistent samples before
+    # VIO corrections are accepted again. The LIO keeps publishing meanwhile.
+    vio_reacquire_position_m: 0.2
+    vio_reacquire_rotation_rad: 0.1
+    vio_reacquire_samples: 3
+
+    max_input_age_s: 0.4
+    max_position_error_m: 0.5
+    max_rotation_error_rad: 0.2
+    max_imu_gap_s: 0.05
+    pose_nis_limit: 22.46
+    # Deprecated: pairing is no longer required. Kept for old configs and
+    # reported as a source-skew diagnostic only.
+    max_pair_skew_s: 0.025
+
+    # Use 'vio' if VIO is gravity-aligned and the LIO world is tilted.
+    gravity_reference: lio
+    gravity_mps2: 9.81
+    # Initial tuning for IMU white-noise densities and bias random walks.
+    accel_noise_density: 0.02
+    gyro_noise_density: 0.002
+    accel_bias_random_walk: 0.001
+    gyro_bias_random_walk: 0.0001
+    initial_velocity_stddev: 0.5
+    initial_accel_bias_stddev: 0.2
+    initial_gyro_bias_stddev: 0.02
+    # LIO and VIO may share IMU data. Inflate their measurement covariance.
+    lio_covariance_scale: 2.0
+    vio_covariance_scale: 2.0
+    # All zeros use publisher covariance. Positive entries override its diagonal.
+    lio_pose_variances: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    vio_pose_variances: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]

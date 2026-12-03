@@ -1,0 +1,54 @@
+/**:
+    ros__parameters:
+        # ---- 预处理 / 地图 ----
+        feature_extract_enable: false   # 是否提取特征；FAST-LIO2 用直接法，保持 false
+        point_filter_num: 2             # 每 N 点取 1；1 最密，3 省 CPU
+        max_iteration: 3                # ESIKF 最大迭代次数
+        filter_size_surf: 0.2           # 单帧点云体素降采样（米）
+        filter_size_map: 0.2            # 地图体素分辨率（米）
+        cube_side_length: 300.0        # 局部地图立方体边长（米）
+        runtime_pos_log_enable: false   # 是否输出运行时位姿日志
+        map_file_path: "maps/mid360s_map.pcd"  # /map_save 保存路径
+
+        # ---- 传感器输入 ----
+        common:
+            lid_topic:  "/livox/lidar"  # Mid-360S CustomMsg
+            imu_topic:  "/livox/imu"    # Mid-360S 内置 IMU
+            time_sync_en: false         # 无外部硬件同步时保持 false
+            time_offset_lidar_to_imu: 0.0
+
+        # ---- 雷达预处理 ----
+        preprocess:
+            lidar_type: 1               # 1=Livox CustomMsg, 2=Velodyne, 3=Ouster, 4=通用 PointCloud2
+            scan_line:  4               # Mid-360S 为 4 线
+            blind: 0.1                  # 盲区（米）
+            timestamp_unit: 3           # 0=秒, 1=毫秒, 2=微秒, 3=纳秒
+            scan_rate: 10               # 雷达扫描频率（Hz）
+
+        # ---- 状态估计噪声与外参 ----
+        mapping:
+            acc_cov: 0.3
+            gyr_cov: 0.3
+            b_acc_cov: 0.0001
+            b_gyr_cov: 0.0001
+            fov_degree:    360.0
+            det_range:     100.0
+            extrinsic_est_en:  false    # Mid-360S 固定安装，关闭在线外参估计
+            extrinsic_T: [ -0.011, -0.02329, 0.04412 ]
+            extrinsic_R: [ 1.0, 0.0, 0.0,
+                           0.0, 1.0, 0.0,
+                           0.0, 0.0, 1.0 ]
+
+        # ---- 输出 ----
+        publish:
+            path_en: true
+            effect_map_en: false
+            map_en: false                # 发布 /Laser_map
+            scan_publish_en:  true
+            dense_publish_en: false
+            scan_bodyframe_pub_en: true
+
+        # ---- 地图保存 ----
+        pcd_save:
+            pcd_save_en: false           # /map_save 需要 true
+            interval: -1

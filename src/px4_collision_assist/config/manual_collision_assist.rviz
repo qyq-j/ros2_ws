@@ -1,0 +1,49 @@
+Panels:
+- Class: rviz_common/Displays
+  Name: Displays
+- Class: rviz_common/Views
+  Name: Views
+Visualization Manager:
+  Class: ''
+  Displays:
+  - Class: rviz_default_plugins/Grid
+    Name: Body reference grid
+    Enabled: true
+    Cell Size: 0.25
+    Plane Cell Count: 20
+  - Class: rviz_default_plugins/MarkerArray
+    Name: Obstacle distances and pilot intent
+    Enabled: true
+    Topic:
+      Value: /manual_collision_assist/markers
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+      Depth: 1
+  Enabled: true
+  Global Options:
+    Background Color: 35; 35; 40
+    Fixed Frame: base_link
+    Frame Rate: 20
+  Name: root
+  Tools:
+  - Class: rviz_default_plugins/Interact
+  - Class: rviz_default_plugins/MoveCamera
+  Transformation:
+    Current:
+      Class: rviz_default_plugins/TF
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 3
+      Focal Point:
+        X: 0
+        Y: 0
+        Z: 0
+      Pitch: 1.15
+      Yaw: 0.8
+      Target Frame: <Fixed Frame>
+      Name: Current View
+    Saved: null
+Window Geometry:
+  Width: 1280
+  Height: 850

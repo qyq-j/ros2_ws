@@ -1,0 +1,35 @@
+%YAML:1.0
+# MB-02 Gazebo only. T_cam_imu maps IMU coordinates into camera optical coordinates.
+cam0:
+  T_cam_imu:
+    - [0.0, -1.0, 0.0, 0.05]
+    - [0.1218693438, 0.0, -0.9925461516, -0.06]
+    - [0.9925461516, 0.0, 0.1218693438, -0.032]
+    - [0.0, 0.0, 0.0, 1.0]
+  cam_overlaps: [1]
+  camera_model: pinhole
+  distortion_model: radtan
+  distortion_coeffs: [0.0, 0.0, 0.0, 0.0]
+  intrinsics: [320.0, 320.0, 320.5, 180.5]
+  resolution: [640, 360]
+  rostopic: /sim_camera/stereo/left/image_raw
+  timeshift_cam_imu: 0.0
+cam1:
+  T_cam_imu:
+    - [0.0, -1.0, 0.0, -0.05]
+    - [0.1218693438, 0.0, -0.9925461516, -0.06]
+    - [0.9925461516, 0.0, 0.1218693438, -0.032]
+    - [0.0, 0.0, 0.0, 1.0]
+  T_cn_cnm1:
+    - [1.0, 0.0, 0.0, -0.1]
+    - [0.0, 1.0, 0.0, 0.0]
+    - [0.0, 0.0, 1.0, 0.0]
+    - [0.0, 0.0, 0.0, 1.0]
+  cam_overlaps: [0]
+  camera_model: pinhole
+  distortion_model: radtan
+  distortion_coeffs: [0.0, 0.0, 0.0, 0.0]
+  intrinsics: [320.0, 320.0, 320.5, 180.5]
+  resolution: [640, 360]
+  rostopic: /sim_camera/stereo/right/image_raw
+  timeshift_cam_imu: 0.0

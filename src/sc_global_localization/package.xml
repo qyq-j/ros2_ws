@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="3">
+ <name>sc_global_localization</name><version>0.1.0</version>
+ <description>SC global initialization and recovery with continuous ICP map localization.</description>
+ <maintainer email="qyq@example.com">qyq</maintainer>
+ <license>LicenseRef-ThirdParty-See-Notice</license>
+ <buildtool_depend>ament_cmake</buildtool_depend>
+ <depend>rclcpp</depend><depend>pcl_conversions</depend><depend>tf2_ros</depend><depend>eigen</depend><depend>libpcl-all-dev</depend><depend>libopencv-dev</depend>
+ <exec_depend>rclpy</exec_depend><exec_depend>ament_index_python</exec_depend>
+ <depend>sensor_msgs</depend><depend>nav_msgs</depend><depend>std_msgs</depend>
+ <exec_depend>sensor_msgs_py</exec_depend><depend>message_filters</depend>
+ <exec_depend>python3-numpy</exec_depend><exec_depend>python3-scipy</exec_depend>
+ <exec_depend>launch_ros</exec_depend><depend>geometry_msgs</depend><exec_depend>rviz2</exec_depend>
+ <export><build_type>ament_cmake</build_type></export>
+</package>

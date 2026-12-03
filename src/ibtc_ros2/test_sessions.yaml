@@ -1,0 +1,11 @@
+# Selected reference/query pair, 2026-11-02. Not an online launch config.
+reference_bag: /path/to/indoor_uav_ws/datasets/ibtc/reference_20261102_175923/bag
+query_bag: /path/to/indoor_uav_ws/datasets/ibtc/query_20261102_180149/bag
+reference_calibration: /path/to/indoor_uav_ws/datasets/ibtc/reference_20261102_175923/calibration
+query_calibration: /path/to/indoor_uav_ws/datasets/ibtc/query_20261102_180149/calibration
+ros_domain_id: 20
+# Original bags have mixed time domains; use these derived replay outputs.
+reference_replay: /path/to/indoor_uav_ws/datasets/ibtc/derived/reference_20261102_175923_frontend_20261103_091557
+query_replay: /path/to/indoor_uav_ws/datasets/ibtc/derived/query_20261102_180149_frontend_20261103_091750
+offline_results: /path/to/indoor_uav_ws/datasets/ibtc/derived/ibtc_eval_20261103_corrected.csv
+# Offline experiment only; online visual localization is not validated.

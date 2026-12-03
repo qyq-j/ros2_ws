@@ -1,0 +1,54 @@
+Panels:
+- Class: rviz_common/Displays
+  Name: Displays
+- Class: rviz_common/Views
+  Name: Views
+Visualization Manager:
+  Class: ''
+  Global Options:
+    Fixed Frame: btc_query
+    Background Color: 35; 35; 35
+    Frame Rate: 10
+  Displays:
+  - Class: rviz_default_plugins/Grid
+    Name: Body origin grid
+    Enabled: true
+    Cell Size: 1
+  - Class: rviz_default_plugins/PointCloud2
+    Name: Current query - body frame
+    Enabled: true
+    Topic:
+      Value: /btc/query_cloud
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+      Depth: 1
+    Color Transformer: FlatColor
+    Color: 0; 220; 255
+    Position Transformer: XYZ
+    Style: Points
+    Size (Pixels): 2
+    Decay Time: 0
+  - Class: rviz_default_plugins/Marker
+    Name: Query triangles - red
+    Enabled: true
+    Topic:
+      Value: /btc/query_triangles
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+      Depth: 1
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 40
+      Pitch: 0.7
+      Yaw: 0.8
+  Tools:
+  - Class: rviz_default_plugins/MoveCamera
+  - Class: rviz_default_plugins/Interact
+    Hide Inactive Objects: true
+  - Class: rviz_default_plugins/Select
+  - Class: rviz_default_plugins/FocusCamera
+  - Class: rviz_default_plugins/Measure
+Window Geometry:
+  Width: 900
+  Height: 700

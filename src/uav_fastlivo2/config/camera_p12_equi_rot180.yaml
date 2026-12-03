@@ -1,0 +1,16 @@
+# For 180-degree rotation of the raw fisheye frame.
+/**:
+  ros__parameters:
+    camera:
+      cam_model: EquidistantCamera
+      cam_width: 544
+      cam_height: 640
+      scale: 1.0
+      cam_fx: 196.0717862685236
+      cam_fy: 196.17579835277783
+      cam_cx: 274.7240430918753
+      cam_cy: 331.34162456819803
+      k1: -0.05393015654250563
+      k2: -0.005393854156873504
+      k3: 0.0005278034354992443
+      k4: -0.00025152987017686357

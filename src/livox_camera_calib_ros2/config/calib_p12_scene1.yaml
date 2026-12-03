@@ -1,0 +1,14 @@
+/**:
+  ros__parameters:
+    common:
+      image_file: "data/calibration/scene1_undist.png"
+      pcd_file: "data/calibration/scene1_undist.pcd"
+      result_file: "data/calibration/extrinsic.txt"
+    camera:
+      camera_matrix: [196.071786, 0.0, 268.275957,
+                      0.0, 196.175798, 307.658375,
+                      0.0, 0.0, 1.0]
+      dist_coeffs: [0.0, 0.0, 0.0, 0.0, 0.0]
+    calib:
+      calib_config_file: "src/livox_camera_calib_ros2/config/config_indoor_p12.yaml"
+      use_rough_calib: true

@@ -1,0 +1,26 @@
+%YAML:1.0
+useful_corner_num: 500
+plane_detection_thre: 0.02
+plane_merge_normal_thre: 0.1
+plane_merge_dis_thre: 0.3
+voxel_size: 1.0
+voxel_init_num: 5
+proj_plane_num: 2
+proj_image_resolution: 0.5
+proj_image_high_inc: 0.2
+proj_dis_min: -1.0
+proj_dis_max: 8.0
+summary_min_thre: 3
+line_filter_enable: 0
+descriptor_near_num: 15
+descriptor_min_len: 1
+descriptor_max_len: 30
+max_constrait_dis: 1
+triangle_resolution: 0.2
+skip_near_num: -1000000
+candidate_num: 50
+similarity_threshold: 0.7
+rough_dis_threshold: 0.03
+normal_threshold: 0.2
+dis_threshold: 0.5
+icp_threshold: 0.2

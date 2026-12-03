@@ -1,0 +1,32 @@
+/**:
+  ros__parameters:
+    map_source: realtime
+    world_frame: camera_init
+    lidar_body_frame: body
+    registered_cloud_topic: /cloud_registered_body
+    lio_odom_topic: /Odometry
+    gravity_topic: /fastlio/gravity
+    tracking_topic: /fastlio/tracking_status
+    lidar_origin_in_body:
+    - 0.0
+    - 0.0
+    - 0.0
+    self_filter_half_size_m:
+    - 0.36
+    - 0.36
+    - 0.2
+    inflation_radius_m: 0.4
+    height_above_m: 0.6
+    height_below_m: 0.45
+    output_range_m: 3.0
+    max_ray_length_m: 100.0
+    live_window_s: 0.2
+    scan_duration_s: 0.1
+    sensor_timeout_s: 0.3
+    pose_match_tolerance_s: 0.12
+    ray_motion_margin_m: 0.15
+    max_free_scan_motion_m: 0.1
+    max_ray_origin_shift_m: 0.25
+    free_sector_min_subbins: 3
+    max_points_per_frame: 40000
+    publish_to_px4: false

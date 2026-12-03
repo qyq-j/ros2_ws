@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.8)
+project(uav_vio_fusion)
+find_package(ament_cmake REQUIRED)
+install(PROGRAMS scripts/fuse_odometry.py DESTINATION lib/${PROJECT_NAME} RENAME fuse_odometry)
+install(FILES scripts/eskf.py DESTINATION lib/${PROJECT_NAME})
+install(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})
+install(FILES README.md DESTINATION share/${PROJECT_NAME})
+ament_package()
