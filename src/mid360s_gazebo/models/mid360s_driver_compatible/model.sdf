@@ -1,0 +1,81 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <model name="mid360s_driver_compatible">
+    <!-- Standalone sensor body. For aircraft mounting, embed this link and
+         the plugin into the aircraft model and add a fixed joint to base_link.
+         Merely placing an <include> beside an aircraft does NOT attach it. -->
+    <static>false</static>
+    <link name="mid360s">
+      <!-- Livox Mid-360S: 65 x 65 x 60 mm; mass 265 g.
+           Uniform-box inertia approximation, not vendor CAD inertia. -->
+      <inertial>
+        <mass>0.265</mass>
+        <inertia>
+          <ixx>0.0001728021</ixx>
+          <iyy>0.0001728021</iyy>
+          <izz>0.0001866042</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <gravity>true</gravity>
+      <collision name="housing_collision">
+        <geometry><box><size>0.065 0.065 0.060</size></box></geometry>
+      </collision>
+      <visual name="housing_visual">
+        <geometry><box><size>0.065 0.065 0.060</size></box></geometry>
+        <material>
+          <ambient>0.14 0.14 0.15 1</ambient>
+          <diffuse>0.18 0.18 0.19 1</diffuse>
+          <specular>0.3 0.3 0.3 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring">
+        <pose>0 0 0.020 0 0 0</pose>
+        <geometry><cylinder><radius>0.031</radius><length>0.012</length></cylinder></geometry>
+        <material><ambient>0.05 0.05 0.06 1</ambient>
+                  <diffuse>0.08 0.08 0.10 1</diffuse></material>
+      </visual>
+      <!-- The built-in Gazebo sensor gets kinematics and gravity from physics.
+           This is NOT a hardware-calibrated model of ICM40609 error/bias. -->
+      <sensor name="mid360s_imu" type="imu">
+        <always_on>true</always_on>
+        <update_rate>200</update_rate>
+        <visualize>false</visualize>
+        <pose>0 0 0 0 0 0</pose>
+        <imu>
+          <angular_velocity>
+            <x><noise type="gaussian"><mean>0</mean><stddev>0.0002</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0</mean><stddev>0.0002</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0</mean><stddev>0.0002</stddev></noise></z>
+          </angular_velocity>
+          <linear_acceleration>
+            <x><noise type="gaussian"><mean>0</mean><stddev>0.01</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0</mean><stddev>0.01</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0</mean><stddev>0.01</stddev></noise></z>
+          </linear_acceleration>
+        </imu>
+        <plugin name="mid360s_imu_ros" filename="libgazebo_ros_imu_sensor.so">
+          <ros><remapping>~/out:=/livox/imu</remapping></ros>
+          <frame_name>mid360s</frame_name>
+          <initial_orientation_as_reference>false</initial_orientation_as_reference>
+        </plugin>
+      </sensor>
+    </link>
+    <!-- Full 360-degree horizontal x [-7,+52]-degree vertical Gazebo ray raster.
+         Emits simple physical ray hits, wrapped into Livox ROS2 CustomMsg.
+         This does not reproduce the proprietary Livox optical scan law. -->
+    <plugin name="mid360s_livox_ros2" filename="libmid360s_gazebo_plugin.so">
+      <link_name>mid360s</link_name>
+      <frame_id>mid360s</frame_id>
+      <lidar_topic>/livox/lidar</lidar_topic>
+      <xfer_format>1</xfer_format> <!-- 1=CustomMsg, 0=Livox PointCloud2 -->
+      <point_rate>200000</point_rate>
+      <slice_rate_hz>200</slice_rate_hz>
+      <frame_rate_hz>10</frame_rate_hz>
+      <range_min>0.1</range_min>
+      <range_max>100.0</range_max>
+      <range_noise_sigma_m>0.012</range_noise_sigma_m>
+      <lidar_id>0</lidar_id>
+    </plugin>
+  </model>
+</sdf>

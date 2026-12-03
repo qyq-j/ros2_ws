@@ -1,0 +1,581 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <model name="mid360s">
+    <!-- MB-01A Mid360S sensor body with original detailed appearance.
+         The aircraft retains its own model://mid360s fixed mounting joint
+         and mount pose; do not add a second rotation to this sensor model.
+         Gazebo Classic plugin performs a simple 360 x 59 degree ray raster,
+         publishing Livox ROS Driver2 CustomMsg compatible messages.
+         Default: 200000 ray attempts/s, 10 frames/s, 200 slices/s.
+         Ray attempts are not guaranteed returns or real-time performance. -->
+    <static>false</static>
+    <link name="mid360s">
+      <!-- Livox Mid-360S: 65 x 65 x 60 mm; mass 265 g.
+           Uniform-box inertia approximation, not vendor CAD inertia. -->
+      <inertial>
+        <mass>0.265</mass>
+        <inertia>
+          <ixx>0.0001728021</ixx>
+          <iyy>0.0001728021</iyy>
+          <izz>0.0001866042</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <gravity>true</gravity>
+      <collision name="housing_collision">
+        <geometry><box><size>0.065 0.065 0.060</size></box></geometry>
+      </collision>
+      <!-- APPEARANCE ONLY: all shapes below are visual, NO new collision.
+           The original collision, optical plugin, LiDAR/IMU settings,
+           frames, and mount pose are unchanged. Approximate Mid-360S
+           styling: silver aluminum case, black side fins, brushed collar,
+           glossy blue half-dome. All dimensions are in meters.
+           Note: the existing collision itself can influence physics rays
+           if a custom scanning plugin does not ignore its own link. -->
+      <visual name="housing_aluminum_body">
+        <pose>0 0 -0.017 0 0 0</pose>
+        <geometry><box><size>0.063 0.063 0.025</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="housing_front_panel">
+        <pose>0.0311 0 -0.017 0 0 0</pose>
+        <geometry><box><size>0.0015 0.055 0.020</size></box></geometry>
+        <material>
+          <ambient>0.57 0.59 0.60 1</ambient>
+          <diffuse>0.77 0.79 0.81 1</diffuse>
+          <specular>0.38 0.40 0.42 1</specular>
+        </material>
+      </visual>
+      <visual name="housing_lower_lip">
+        <pose>0 0 -0.029 0 0 0</pose>
+        <geometry><box><size>0.064 0.064 0.002</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="housing_upper_deck">
+        <pose>0 0 -0.002 0 0 0</pose>
+        <geometry><box><size>0.061 0.061 0.006</size></box></geometry>
+        <material>
+          <ambient>0.57 0.59 0.60 1</ambient>
+          <diffuse>0.77 0.79 0.81 1</diffuse>
+          <specular>0.38 0.40 0.42 1</specular>
+        </material>
+      </visual>
+      <visual name="heat_sink_left_dark">
+        <pose>-0.003 0.03150 -0.014 0 0 0</pose>
+        <geometry><box><size>0.048 0.0012 0.021</size></box></geometry>
+        <material>
+          <ambient>0.04 0.05 0.06 1</ambient>
+          <diffuse>0.055 0.06 0.07 1</diffuse>
+          <specular>0.06 0.07 0.08 1</specular>
+        </material>
+      </visual>
+      <visual name="heat_sink_left_fin_01">
+        <pose>-0.02400 0.03140 -0.0133 0 0 0</pose>
+        <geometry><box><size>0.0026 0.0020 0.021</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="heat_sink_left_fin_02">
+        <pose>-0.01700 0.03140 -0.0133 0 0 0</pose>
+        <geometry><box><size>0.0026 0.0020 0.021</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="heat_sink_left_fin_03">
+        <pose>-0.01000 0.03140 -0.0133 0 0 0</pose>
+        <geometry><box><size>0.0026 0.0020 0.021</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="heat_sink_left_fin_04">
+        <pose>-0.00300 0.03140 -0.0133 0 0 0</pose>
+        <geometry><box><size>0.0026 0.0020 0.021</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="heat_sink_left_fin_05">
+        <pose>0.00400 0.03140 -0.0133 0 0 0</pose>
+        <geometry><box><size>0.0026 0.0020 0.021</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="heat_sink_left_fin_06">
+        <pose>0.01100 0.03140 -0.0133 0 0 0</pose>
+        <geometry><box><size>0.0026 0.0020 0.021</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="heat_sink_right_dark">
+        <pose>-0.003 -0.03150 -0.014 0 0 0</pose>
+        <geometry><box><size>0.048 0.0012 0.021</size></box></geometry>
+        <material>
+          <ambient>0.04 0.05 0.06 1</ambient>
+          <diffuse>0.055 0.06 0.07 1</diffuse>
+          <specular>0.06 0.07 0.08 1</specular>
+        </material>
+      </visual>
+      <visual name="heat_sink_right_fin_01">
+        <pose>-0.02400 -0.03140 -0.0133 0 0 0</pose>
+        <geometry><box><size>0.0026 0.0020 0.021</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="heat_sink_right_fin_02">
+        <pose>-0.01700 -0.03140 -0.0133 0 0 0</pose>
+        <geometry><box><size>0.0026 0.0020 0.021</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="heat_sink_right_fin_03">
+        <pose>-0.01000 -0.03140 -0.0133 0 0 0</pose>
+        <geometry><box><size>0.0026 0.0020 0.021</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="heat_sink_right_fin_04">
+        <pose>-0.00300 -0.03140 -0.0133 0 0 0</pose>
+        <geometry><box><size>0.0026 0.0020 0.021</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="heat_sink_right_fin_05">
+        <pose>0.00400 -0.03140 -0.0133 0 0 0</pose>
+        <geometry><box><size>0.0026 0.0020 0.021</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="heat_sink_right_fin_06">
+        <pose>0.01100 -0.03140 -0.0133 0 0 0</pose>
+        <geometry><box><size>0.0026 0.0020 0.021</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="heat_sink_rear_dark">
+        <pose>-0.0315 0 -0.014 0 0 0</pose>
+        <geometry><box><size>0.001 0.050 0.020</size></box></geometry>
+        <material>
+          <ambient>0.04 0.05 0.06 1</ambient>
+          <diffuse>0.055 0.06 0.07 1</diffuse>
+          <specular>0.06 0.07 0.08 1</specular>
+        </material>
+      </visual>
+      <visual name="heat_sink_rear_fin_01">
+        <pose>-0.0310 -0.02500 -0.0133 0 0 0</pose>
+        <geometry><box><size>0.002 0.0028 0.021</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="heat_sink_rear_fin_02">
+        <pose>-0.0310 -0.01700 -0.0133 0 0 0</pose>
+        <geometry><box><size>0.002 0.0028 0.021</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="heat_sink_rear_fin_03">
+        <pose>-0.0310 -0.00900 -0.0133 0 0 0</pose>
+        <geometry><box><size>0.002 0.0028 0.021</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="heat_sink_rear_fin_04">
+        <pose>-0.0310 -0.00100 -0.0133 0 0 0</pose>
+        <geometry><box><size>0.002 0.0028 0.021</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="heat_sink_rear_fin_05">
+        <pose>-0.0310 0.00700 -0.0133 0 0 0</pose>
+        <geometry><box><size>0.002 0.0028 0.021</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="heat_sink_rear_fin_06">
+        <pose>-0.0310 0.01500 -0.0133 0 0 0</pose>
+        <geometry><box><size>0.002 0.0028 0.021</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="heat_sink_rear_fin_07">
+        <pose>-0.0310 0.02300 -0.0133 0 0 0</pose>
+        <geometry><box><size>0.002 0.0028 0.021</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_mount_shoulder">
+        <pose>0 0 0.0020 0 0 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.004</length></cylinder></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_mount_base">
+        <pose>0 0 0.0045 0 0 0</pose>
+        <geometry><cylinder><radius>0.0240</radius><length>0.005</length></cylinder></geometry>
+        <material>
+          <ambient>0.57 0.59 0.60 1</ambient>
+          <diffuse>0.77 0.79 0.81 1</diffuse>
+          <specular>0.38 0.40 0.42 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_collar_dark_gasket">
+        <pose>0 0 0.0075 0 0 0</pose>
+        <geometry><cylinder><radius>0.0207</radius><length>0.0015</length></cylinder></geometry>
+        <material>
+          <ambient>0.13 0.14 0.15 1</ambient>
+          <diffuse>0.18 0.19 0.20 1</diffuse>
+          <specular>0.16 0.16 0.16 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurled">
+        <pose>0 0 0.0090 0 0 0</pose>
+        <geometry><cylinder><radius>0.0237</radius><length>0.0055</length></cylinder></geometry>
+        <material>
+          <ambient>0.57 0.59 0.60 1</ambient>
+          <diffuse>0.77 0.79 0.81 1</diffuse>
+          <specular>0.38 0.40 0.42 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurl_01">
+        <pose>0.023750 0.000000 0.00910 0 0 0.000000</pose>
+        <geometry><box><size>0.00070 0.00170 0.0043</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurl_02">
+        <pose>0.022941 0.006147 0.00910 0 0 0.261799</pose>
+        <geometry><box><size>0.00070 0.00170 0.0043</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurl_03">
+        <pose>0.020568 0.011875 0.00910 0 0 0.523599</pose>
+        <geometry><box><size>0.00070 0.00170 0.0043</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurl_04">
+        <pose>0.016794 0.016794 0.00910 0 0 0.785398</pose>
+        <geometry><box><size>0.00070 0.00170 0.0043</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurl_05">
+        <pose>0.011875 0.020568 0.00910 0 0 1.047198</pose>
+        <geometry><box><size>0.00070 0.00170 0.0043</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurl_06">
+        <pose>0.006147 0.022941 0.00910 0 0 1.308997</pose>
+        <geometry><box><size>0.00070 0.00170 0.0043</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurl_07">
+        <pose>0.000000 0.023750 0.00910 0 0 1.570796</pose>
+        <geometry><box><size>0.00070 0.00170 0.0043</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurl_08">
+        <pose>-0.006147 0.022941 0.00910 0 0 1.832596</pose>
+        <geometry><box><size>0.00070 0.00170 0.0043</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurl_09">
+        <pose>-0.011875 0.020568 0.00910 0 0 2.094395</pose>
+        <geometry><box><size>0.00070 0.00170 0.0043</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurl_10">
+        <pose>-0.016794 0.016794 0.00910 0 0 2.356194</pose>
+        <geometry><box><size>0.00070 0.00170 0.0043</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurl_11">
+        <pose>-0.020568 0.011875 0.00910 0 0 2.617994</pose>
+        <geometry><box><size>0.00070 0.00170 0.0043</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurl_12">
+        <pose>-0.022941 0.006147 0.00910 0 0 2.879793</pose>
+        <geometry><box><size>0.00070 0.00170 0.0043</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurl_13">
+        <pose>-0.023750 0.000000 0.00910 0 0 3.141593</pose>
+        <geometry><box><size>0.00070 0.00170 0.0043</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurl_14">
+        <pose>-0.022941 -0.006147 0.00910 0 0 3.403392</pose>
+        <geometry><box><size>0.00070 0.00170 0.0043</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurl_15">
+        <pose>-0.020568 -0.011875 0.00910 0 0 3.665191</pose>
+        <geometry><box><size>0.00070 0.00170 0.0043</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurl_16">
+        <pose>-0.016794 -0.016794 0.00910 0 0 3.926991</pose>
+        <geometry><box><size>0.00070 0.00170 0.0043</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurl_17">
+        <pose>-0.011875 -0.020568 0.00910 0 0 4.188790</pose>
+        <geometry><box><size>0.00070 0.00170 0.0043</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurl_18">
+        <pose>-0.006147 -0.022941 0.00910 0 0 4.450590</pose>
+        <geometry><box><size>0.00070 0.00170 0.0043</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurl_19">
+        <pose>-0.000000 -0.023750 0.00910 0 0 4.712389</pose>
+        <geometry><box><size>0.00070 0.00170 0.0043</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurl_20">
+        <pose>0.006147 -0.022941 0.00910 0 0 4.974188</pose>
+        <geometry><box><size>0.00070 0.00170 0.0043</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurl_21">
+        <pose>0.011875 -0.020568 0.00910 0 0 5.235988</pose>
+        <geometry><box><size>0.00070 0.00170 0.0043</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurl_22">
+        <pose>0.016794 -0.016794 0.00910 0 0 5.497787</pose>
+        <geometry><box><size>0.00070 0.00170 0.0043</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurl_23">
+        <pose>0.020568 -0.011875 0.00910 0 0 5.759587</pose>
+        <geometry><box><size>0.00070 0.00170 0.0043</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_ring_knurl_24">
+        <pose>0.022941 -0.006147 0.00910 0 0 6.021386</pose>
+        <geometry><box><size>0.00070 0.00170 0.0043</size></box></geometry>
+        <material>
+          <ambient>0.50 0.53 0.56 1</ambient>
+          <diffuse>0.68 0.71 0.73 1</diffuse>
+          <specular>0.28 0.28 0.30 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_blue_dome">
+        <pose>0 0 0.011 0 0 0</pose>
+        <geometry><sphere><radius>0.019</radius></sphere></geometry>
+        <material>
+          <ambient>0.01 0.065 0.12 1</ambient>
+          <diffuse>0.018 0.16 0.32 1</diffuse>
+          <specular>0.70 0.78 0.88 1</specular>
+        </material>
+      </visual>
+      <visual name="optical_dome_top_dark_disc">
+        <pose>0 0 0.0295 0 0 0</pose>
+        <geometry><cylinder><radius>0.0041</radius><length>0.0008</length></cylinder></geometry>
+        <material>
+          <ambient>0.02 0.025 0.03 1</ambient>
+          <diffuse>0.03 0.035 0.04 1</diffuse>
+          <specular>0.10 0.12 0.13 1</specular>
+        </material>
+      </visual>
+      <!-- The built-in Gazebo sensor gets kinematics and gravity from physics.
+           This is NOT a hardware-calibrated model of ICM40609 error/bias. -->
+      <sensor name="imu_sensor" type="imu">
+        <always_on>true</always_on>
+        <update_rate>200</update_rate>
+        <visualize>false</visualize>
+        <pose>0 0 0 0 0 0</pose>
+        <imu>
+          <angular_velocity>
+            <x><noise type="gaussian"><mean>0</mean><stddev>0.0002</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0</mean><stddev>0.0002</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0</mean><stddev>0.0002</stddev></noise></z>
+          </angular_velocity>
+          <linear_acceleration>
+            <x><noise type="gaussian"><mean>0</mean><stddev>0.01</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0</mean><stddev>0.01</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0</mean><stddev>0.01</stddev></noise></z>
+          </linear_acceleration>
+        </imu>
+        <plugin name="mid360s_imu_ros" filename="libgazebo_ros_imu_sensor.so">
+          <ros><remapping>~/out:=/livox/imu</remapping></ros>
+          <frame_name>mid360s</frame_name>
+          <initial_orientation_as_reference>false</initial_orientation_as_reference>
+        </plugin>
+      </sensor>
+    </link>
+    <!-- Gazebo Classic full-360 x 59-degree regular ray raster (10 Hz frames).
+         Only Livox ROS Driver 2 CustomMsg output schema is mirrored. -->
+    <plugin name="mid360s_livox_ros2" filename="libmid360s_gazebo_plugin.so">
+      <link_name>mid360s</link_name>
+      <frame_id>mid360s</frame_id>
+      <lidar_topic>/livox/lidar</lidar_topic>
+      <xfer_format>1</xfer_format> <!-- 1=CustomMsg, 0=Livox PointCloud2 -->
+      <point_rate>200000</point_rate>
+      <slice_rate_hz>200</slice_rate_hz>
+      <frame_rate_hz>10</frame_rate_hz>
+      <range_min>0.1</range_min>
+      <range_max>100.0</range_max>
+      <range_noise_sigma_m>0.012</range_noise_sigma_m>
+      <lidar_id>0</lidar_id>
+    </plugin>
+  </model>
+</sdf>

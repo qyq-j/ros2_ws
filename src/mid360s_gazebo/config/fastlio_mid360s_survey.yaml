@@ -1,0 +1,79 @@
+/**:
+  ros__parameters:
+    # Mid360S output xfer_format=1 -> CustomMsg with uint32 offset_time ns.
+    # Not the old /rplidar_ros/out PointCloud2! Do not mix these modes.
+    feature_extract_enable: false
+    point_filter_num: 4
+    max_iteration: 2
+    filter_size_surf: 0.30
+    filter_size_map: 0.30
+    cube_side_length: 200.0
+    runtime_pos_log_enable: false
+
+    common:
+      lid_topic: "/livox/lidar"
+      imu_topic: "/livox/imu"
+      imu_reliable: false
+      time_sync_en: false
+      time_offset_lidar_to_imu: 0.0
+
+    preprocess:
+      lidar_type: 1  # AVIA => subscribes livox_ros_driver2/msg/CustomMsg
+      scan_line: 4   # Gazebo plugin line indices 0..3; not 6 physical scan rings
+      blind: 0.50
+      timestamp_unit: 3  # not used for AVIA CustomMsg offset_time
+      scan_rate: 10
+
+    mapping:
+      acc_cov: 0.0004
+      gyr_cov: 0.00000016
+      b_acc_cov: 0.00000001
+      b_gyr_cov: 0.0000000001
+      fov_degree: 360.0
+      det_range: 30.0  # effective/local mapping range; NOT hardware max range
+      extrinsic_est_en: false
+      extrinsic_T: [0.0, 0.0, 0.0]
+      extrinsic_R: [1.0, 0.0, 0.0,
+                    0.0, 1.0, 0.0,
+                    0.0, 0.0, 1.0]
+      strict_local_map_geometry: true  # prevent destructive rolling-map configuration
+      max_speed_mps: 20.0
+      max_imu_gap_s: 0.10
+      imu_gap_recovery: true
+      imu_gap_recovery_max_s: 0.50
+      imu_gap_recovery_stable_s: 0.50
+      max_unconstrained_s: 0.50
+      imu_initialization_min_duration_s: 3.0
+      imu_initialization_min_samples: 600
+      # Run local LIO first; accumulate /Laser_map only after a contiguous
+      # stationary, constrained window. Times use acquisition stamps, not sleep.
+      startup_stable_s: 5.0
+      startup_min_frames: 50
+      startup_max_gap_s: 0.25
+      startup_max_speed_mps: 0.10
+      startup_max_gyro_radps: 0.05
+      startup_max_accel_error_mps2: 0.50
+      startup_max_position_span_m: 0.15
+      startup_max_angle_span_rad: 0.05
+      min_effective_points: 20
+      min_effective_ratio: 0.05
+      degeneracy_eigen_ratio: 0.01
+      long_run_recovery: true
+      # Independent LIO: no PX4-reference feedback loop.
+      reference_pose_assist: false
+      reference_motion_calibration: false
+      reference_velocity_assist: false
+      reference_lidar_outage_assist: false
+      reference_submap_recovery: false
+      reference_odometry_topic: ""
+      reference_state_topic: ""
+
+    publish:
+      path_en: true
+      scan_publish_en: true
+      dense_publish_en: true
+      scan_bodyframe_pub_en: true
+
+    pcd_save:
+      pcd_save_en: false
+      interval: -1

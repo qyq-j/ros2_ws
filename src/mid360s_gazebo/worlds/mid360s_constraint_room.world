@@ -1,0 +1,130 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <!-- Isolated Mid360S geometry acceptance scene. The model is spawned
+       separately; no PX4 or aircraft. Designed for nondegenerate LiDAR planes. -->
+  <world name="mid360s_constraint_room">
+    <gravity>0 0 -9.80665</gravity>
+    <physics type="ode" name="default_physics">
+      <max_step_size>0.001</max_step_size>
+      <real_time_update_rate>1000</real_time_update_rate>
+    </physics>
+    <scene><ambient>0.55 0.55 0.55 1</ambient><background>0.15 0.15 0.2 1</background></scene>
+    <light type="directional" name="sun"><pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse><specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.1 -0.2 -1</direction>
+    </light>
+    <model name="floor">
+      <static>true</static>
+      <pose>0 0 -0.15 0 0 0</pose>
+      <link name="solid">
+        <collision name="solid_collision"><geometry><box><size>12 8 0.3</size></box></geometry></collision>
+        <visual name="solid_visual"><geometry><box><size>12 8 0.3</size></box></geometry>
+          <material><ambient>0.58 0.58 0.60 1</ambient><diffuse>0.67 0.67 0.68 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="ceiling">
+      <static>true</static>
+      <pose>0 0 3.85 0 0 0</pose>
+      <link name="solid">
+        <collision name="solid_collision"><geometry><box><size>12 8 0.3</size></box></geometry></collision>
+        <visual name="solid_visual"><geometry><box><size>12 8 0.3</size></box></geometry>
+          <material><ambient>0.58 0.58 0.60 1</ambient><diffuse>0.67 0.67 0.68 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_east">
+      <static>true</static>
+      <pose>6.15 0 1.85 0 0 0</pose>
+      <link name="solid">
+        <collision name="solid_collision"><geometry><box><size>0.3 8 4</size></box></geometry></collision>
+        <visual name="solid_visual"><geometry><box><size>0.3 8 4</size></box></geometry>
+          <material><ambient>0.58 0.58 0.60 1</ambient><diffuse>0.67 0.67 0.68 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_west">
+      <static>true</static>
+      <pose>-6.15 0 1.85 0 0 0</pose>
+      <link name="solid">
+        <collision name="solid_collision"><geometry><box><size>0.3 8 4</size></box></geometry></collision>
+        <visual name="solid_visual"><geometry><box><size>0.3 8 4</size></box></geometry>
+          <material><ambient>0.58 0.58 0.60 1</ambient><diffuse>0.67 0.67 0.68 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_north">
+      <static>true</static>
+      <pose>0 4.15 1.85 0 0 0</pose>
+      <link name="solid">
+        <collision name="solid_collision"><geometry><box><size>12.6 0.3 4</size></box></geometry></collision>
+        <visual name="solid_visual"><geometry><box><size>12.6 0.3 4</size></box></geometry>
+          <material><ambient>0.58 0.58 0.60 1</ambient><diffuse>0.67 0.67 0.68 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_south">
+      <static>true</static>
+      <pose>0 -4.15 1.85 0 0 0</pose>
+      <link name="solid">
+        <collision name="solid_collision"><geometry><box><size>12.6 0.3 4</size></box></geometry></collision>
+        <visual name="solid_visual"><geometry><box><size>12.6 0.3 4</size></box></geometry>
+          <material><ambient>0.58 0.58 0.60 1</ambient><diffuse>0.67 0.67 0.68 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="column_a">
+      <static>true</static>
+      <pose>2.2 1.25 1.5 0 0 0</pose>
+      <link name="solid">
+        <collision name="solid_collision"><geometry><box><size>0.65 0.65 3</size></box></geometry></collision>
+        <visual name="solid_visual"><geometry><box><size>0.65 0.65 3</size></box></geometry>
+          <material><ambient>0.58 0.58 0.60 1</ambient><diffuse>0.67 0.67 0.68 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="column_b">
+      <static>true</static>
+      <pose>-2.35 -1.1 1.2 0 0 0</pose>
+      <link name="solid">
+        <collision name="solid_collision"><geometry><box><size>0.4 0.9 2.4</size></box></geometry></collision>
+        <visual name="solid_visual"><geometry><box><size>0.4 0.9 2.4</size></box></geometry>
+          <material><ambient>0.58 0.58 0.60 1</ambient><diffuse>0.67 0.67 0.68 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="box_a">
+      <static>true</static>
+      <pose>1.35 -2 0.6 0 0 0</pose>
+      <link name="solid">
+        <collision name="solid_collision"><geometry><box><size>1.15 0.8 1.2</size></box></geometry></collision>
+        <visual name="solid_visual"><geometry><box><size>1.15 0.8 1.2</size></box></geometry>
+          <material><ambient>0.58 0.58 0.60 1</ambient><diffuse>0.67 0.67 0.68 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="beam_b">
+      <static>true</static>
+      <pose>-1.2 2.4 3.2 0 0 0</pose>
+      <link name="solid">
+        <collision name="solid_collision"><geometry><box><size>2.2 0.35 0.35</size></box></geometry></collision>
+        <visual name="solid_visual"><geometry><box><size>2.2 0.35 0.35</size></box></geometry>
+          <material><ambient>0.58 0.58 0.60 1</ambient><diffuse>0.67 0.67 0.68 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <!-- Supports the DYNAMIC sensor at z=1.53: top at z=1.50,
+         device body half-height 0.03. Normal force gives a physical
+         stationary IMU specific force; do not force the sensor static. -->
+    <model name="imu_test_pedestal">
+      <static>true</static>
+      <pose>0 0 0.75 0 0 0</pose>
+      <link name="solid">
+        <collision name="solid_collision"><geometry><box><size>0.40 0.40 1.50</size></box></geometry></collision>
+        <visual name="solid_visual"><geometry><box><size>0.40 0.40 1.50</size></box></geometry>
+          <material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.48 0.48 0.48 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

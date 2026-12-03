@@ -1,0 +1,2 @@
+prepend-non-duplicate;GAZEBO_PLUGIN_PATH;lib
+prepend-non-duplicate;GAZEBO_MODEL_PATH;share/mid360s_gazebo/models

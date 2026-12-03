@@ -3,7 +3,7 @@
 此包负责传感器预处理、采样时间 TF、PX4 里程计、任务航点和启动集成。
 FAST-LIO 估计器位于 `../third_party/fast_lio_ros2/`，EGO 局部规划器位于
 `../third_party/ego-swarm-ros2/`；跟踪和混合地图节点位于 `../px4_slam_ego_bridge/`。
-完整使用说明见 [集成文档](../README_EGO_SWARM_PX4_V1.17.md)。
+完整使用说明见 [集成文档](../../README.md)。
 
 同事提供的 BTC 全局定位包与本工程的接口差异、地图复用方式和待实施步骤见
 [全局定位融合方案](docs/global_localization_integration.md)。
@@ -321,7 +321,7 @@ ros2 run px4_slam_cpp inspection_scene save-mission
 下面命令**明确设置** `execute_mission:=false`，用于地面预检。该模式运行真实传感器、
 重定位、全部全局路线和局部地图输入，但不启动任务监督器、目标桥或 Offboard 跟踪器，
 因此不会自动解锁或起飞。`ready=true` 表示定位与路线检查完成；地面检查不替代飞行验收。
-检查结束后退出该 launch，再将下述命令中的 `execute_mission:=false` 改为 `execute_mission:=true` 启动实际巡检，不能同时运行两套。新增 `gnssless_lio_ev:=true` 和 `fastlio_imu_reliable:=true`，并确保 PX4 `EKF2_HGT_REF=3` 已在未解锁时保存并重启生效。详细 SHM/时钟告警及命令见 [完整使用文档](../README_EGO_SWARM_PX4_V1.17.md)。
+检查结束后退出该 launch，再将下述命令中的 `execute_mission:=false` 改为 `execute_mission:=true` 启动实际巡检，不能同时运行两套。新增 `gnssless_lio_ev:=true` 和 `fastlio_imu_reliable:=true`，并确保 PX4 `EKF2_HGT_REF=3` 已在未解锁时保存并重启生效。详细 SHM/时钟告警及命令见 [完整使用文档](../../README.md)。
 
 ```bash
 ros2 launch px4_slam_cpp inspection_scene.launch.py \
@@ -442,7 +442,7 @@ ros2 launch px4_slam_cpp bringup_ego_fastlio_hybrid_corridor.launch.py \
   publish_sensor_clock:=true \
   fastlio_reference_pose_assist:=true \
   fastlio_global_backend:=true \
-  mission_file:=$HOME/ros2_ws/src/ego_upgrade/px4_slam_cpp/mission_file/mission.json \
+  mission_file:=$HOME/ros2_ws/src/px4_slam_cpp/mission_file/mission.json \
   ego_max_vel:=10.0 \
   rviz:=true
 ```

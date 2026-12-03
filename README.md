@@ -8,6 +8,7 @@
 
 | 功能 | ROS 2 包 | 说明 |
 | --- | --- | --- |
+| 雷达仿真 | `mid360s_gazebo` | Gazebo Classic 11 雷达模型、量测插件和隔离验证场景 |
 | 雷达与相机 | `livox_ros_driver2`、`seeker_camera_rgb` | Livox CustomMsg／IMU，Seeker 四目彩色原图 |
 | LIO | `fast_lio`（`src/FAST_LIO`） | 激光与 IMU 里程计，原生入口输出 `/Odometry` |
 | LIVO | `fast_livo`（`src/uav_fastlivo2`） | 激光、视觉、IMU 融合，发布原生里程计、机体系点云和彩色点云 |
@@ -196,7 +197,131 @@ ros2 topic echo /uav_vio/fusion_status --full-length
 
 台架验收先观察 `FUSED` 和不断增长的 `vio_updates`，再录三条轨迹。短暂遮挡相机时看 `LIO_ONLY` 是否继续输出，恢复后看 VIO 更新是否重新被接受。比较静止漂移、闭合误差和恢复时间。`0.25 s` 是台架测试排序缓冲，接入飞控前需要另行验证时延。更多诊断字段见 [融合包说明](src/uav_vio_fusion/README.md)。
 
-## 7. 3DGS 数据采集与重建
+## 7. 航点规划、避障与巡检任务
+
+本工作区有两种任务入口。**无 GNSS 固定场景巡检**使用保存地图上的三维坐标。**旧地理航点任务**读取经纬高 JSON，用于具备对应全球位置和地理参考的配置。先确认任务类型和当前位姿来源。
+
+| 流程 | 入口 | 用途 |
+| --- | --- | --- |
+| 固定场景测绘、地图编辑、巡检 | `px4_slam_cpp/inspection_scene.launch.py` | `record` 录制，`edit` 选点，`inspection` 重定位和规划 |
+| 常驻定位与独立巡检 | `gnssless_localization.launch.py`、`survey_record.launch.py`、`inspection_navigation.launch.py` | LIO → PX4 EKF2 常驻，按需切换测绘或巡检 |
+| 旧经纬高任务 | `CPP_mission_tsp.launch.py`、`navigation_ego_swarm.launch.py` | GPS 航点及原 EGO-Swarm 任务入口，示例在 `mission_file/mission.json` |
+| 手动辅助避障 | `px4_collision_assist/manual_collision_assist.launch.py` | 独立于航点任务的遥控防碰撞，输入当前局部障碍 |
+| Mid-360S 测试和仿真 | `mid360s_hardware_lio.launch.py`、`mid360s_gazebo` | 真机传感器检查和 Gazebo Classic 雷达模型 |
+
+### 7.1 仿真与接口准备
+
+使用 ROS 2 Humble、Gazebo Classic 11、PX4 SITL v1.17 及 Micro XRCE-DDS Agent。仿真和任务终端使用同一 `ROS_DOMAIN_ID`，每架 PX4 使用独立命名空间。下例使用 `uav_1`。启动 PX4 和飞行器模型后先核对三路 PX4 输出，每路应只有一个发布者：
+
+```bash
+ros2 topic info /uav_1/fmu/out/vehicle_local_position_v1
+ros2 topic info /uav_1/fmu/out/vehicle_odometry
+ros2 topic info /uav_1/fmu/out/vehicle_status_v1
+```
+
+雷达仿真模型、SDF 载荷模板和隔离验证 world 随 [Mid-360S Gazebo 包](src/mid360s_gazebo/README.md) 提供。该包的构建依赖可用 `sudo apt install ros-humble-gazebo-ros-pkgs ros-humble-gazebo-plugins ros-humble-gazebo-dev libgazebo11-dev` 安装。可先独立起一个雷达验证场景：
+
+```bash
+gzserver --verbose -s libgazebo_ros_init.so -s libgazebo_ros_factory.so \
+  "$(ros2 pkg prefix --share mid360s_gazebo)/worlds/mid360s_constraint_room.world"
+```
+
+另开终端加载同一 ROS 环境，插入雷达并检查量测：
+
+```bash
+ros2 run gazebo_ros spawn_entity.py -entity mid360s_trial \
+  -file "$(ros2 pkg prefix --share mid360s_gazebo)/models/mid360s_driver_compatible/model.sdf"
+ros2 run mid360s_gazebo verify_mid360s_output --frames 10 --timeout-s 60
+```
+
+完整飞机仿真需另装匹配的 PX4 SITL、飞机模型和 DDS Agent。地图巡检依赖与采集时相匹配的飞机外参、参考场景和连续的 PX4 局部位置。PX4 的外部位姿输入是 `vehicle_visual_odometry`，无 GNSS 模式先在仿真验证 EV 融合和本地位置有效性。
+
+### 7.2 首次测绘、离线重建及 RViz 选点
+
+例子在新场景 `site_demo` 下运行。先启动对应传感器和 PX4 仿真基础，在单独终端录制：
+
+```bash
+ros2 launch px4_slam_cpp inspection_scene.launch.py \
+  vehicle_model:=MB-01A scene_name:=site_demo scene_mode:=record \
+  px4_namespace:=uav_1 use_sim_time:=true publish_sensor_clock:=true \
+  record_live_map:=true rviz:=true
+```
+
+录好起降区、通道和巡检区后，停止录包并重建：
+
+```bash
+ros2 run px4_slam_cpp inspection_scene stop-recording
+ros2 run px4_slam_cpp inspection_survey rebuild \
+  --scene-directory "$HOME/ros2_ws/maps/scenes/site_demo" --rate 0.5
+```
+
+重建成功后关闭录制会话，启动编辑。RViz 的固定坐标系使用 `inspection_map`；用 **Publish Point** 选航点。点地面时可设置相对表面的飞行高度，例子中的 `1.5` 仅用来说明参数单位，场景高度按实测设置。
+
+```bash
+ros2 launch px4_slam_cpp inspection_scene.launch.py \
+  vehicle_model:=MB-01A scene_name:=site_demo scene_mode:=edit rviz:=true
+```
+
+在另一终端设置高度，点选后保存任务：
+
+```bash
+ros2 param set /inspection_scene waypoint_height 1.5
+ros2 param set /inspection_scene height_relative_to_click true
+# 选错最后一个点时，执行 undo
+# ros2 run px4_slam_cpp inspection_scene undo
+ros2 run px4_slam_cpp inspection_scene save-mission
+```
+
+`height_relative_to_click:=false` 表示直接取地图 Z。航点用地图中的 ENU 米制坐标，绑定场景和地图版本。
+
+### 7.3 全局路线、EGO 局部轨迹与 Offboard
+
+退出编辑节点，再用同一场景做**地面规划预检**：
+
+```bash
+ros2 launch px4_slam_cpp inspection_scene.launch.py \
+  vehicle_model:=MB-01A scene_name:=site_demo scene_mode:=inspection \
+  localization_backend:=sc_seeded gnssless_lio_ev:=true \
+  px4_namespace:=uav_1 use_sim_time:=true publish_sensor_clock:=true \
+  execute_mission:=false ego_max_vel:=0.5 \
+  global_resolution:=0.5 global_clearance:=0.8 rviz:=true
+```
+
+`execute_mission:=false` 用于验收定位和路线，不启动飞控任务输出。在另一终端查看当前状态：
+
+```bash
+ros2 run px4_slam_cpp inspection_scene status
+ros2 topic echo /inspection_scene/status --once --full-length
+ros2 topic info /global_path
+ros2 topic info /inspection_scene/active_route
+```
+
+定位和路线通过后，在独立的 SITL 任务试验中退出预检，再把同一条命令的 `execute_mission` 改为 `true`。如果已经启动了常驻的 `gnssless_localization.launch.py`，使用 `inspection_navigation.launch.py` 复用它，避免第二套估计器、时钟和 EV 发布源。
+
+| 阶段 | 处理与检查 |
+| --- | --- |
+| 重定位 | SC 给候选位姿，几何配准确认地图与当前 ENU 的关系。看 `localized`、`reason` 和匹配质量。 |
+| 全局规划 | 三维加权 A* 搜索可用航段，以避障后的路径长度选择访问顺序。18 点以内使用 Held–Karp，大任务使用近似优化。看 `global_route_ready`、`mission_visit_order` 和 `/global_path`。 |
+| 局部规划 | EGO 在滚动局部地图内优化当前航段的 B 样条。看 `/inspection_scene/active_route`、`/ego/cloud_map` 和 `/drone_0_planning/pos_cmd`。 |
+| 任务与跟踪 | 任务监督器推进当前航点。`ego_offboard_tracker` 把经检查的轨迹转成 PX4 设定值。定位失效、轨迹过期或估计器参考重置时，先看状态中的原因及当前阶段。 |
+
+RViz 里总路线与实际飞行轨迹分别显示。判断任务是否执行，要一起看定位状态、局部轨迹、Offboard 模式与飞控反馈。若只有全局路径，先查 `execute_mission` 与 `global_route_ready`，然后看 EGO 是否收到有效的当前目标和局部地图。
+
+更多命令与接口见 [巡检详细指南](src/px4_slam_cpp/GUIDE.md)、[MB-01A 任务模式](src/px4_slam_cpp/docs/mb01a_task_modes.md)、[EGO 与 PX4 接口](src/px4_slam_ego_bridge/docs/接口说明.md) 和 [人工辅助避障](src/px4_collision_assist/GUIDE.md)。旧 EGO 独立四旋翼模拟器的一些 launch 使用上游示例包，重定位目录中的 PGO 航点预览入口另需 `inspection_planner`。本仓库的固定场景航点由 `px4_slam_cpp` 提供。
+
+## 8. 标定、BTC／iBTC 与工具索引
+
+| 任务 | 入口 |
+| --- | --- |
+| LiDAR–相机标定和离线点云 | `calib_ros2` 的 `calib.launch.py`、`multi_calib.launch.py`、`bag_to_pcd.launch.py`。先替换示例路径及当前相机内参。 |
+| p12 双目和 Livox IMU | `src/uav_openvins/config/p12_imu_chain_v3.yaml`，与分辨率、旋转和 IMU 单位核对；松耦合测试见第 6 节。 |
+| BTC 参考库与定位 | `uav_global_localization/btc_localizer.launch.py` 及相关导出工具。 |
+| iBTC 集成测试和视觉重定位 | `ibtc_ros2/mapping_frontend.launch.py`、`global_relocalization.launch.py`、`online_test.launch.py`，见 [iBTC 集成说明](src/ibtc_ros2/README.md)。 |
+| SC 全局与局部跟踪 | `sc_global_localization/localization_pipeline.launch.py`，输入 PGO 参考库和实时机体系点云，见第 5 节。 |
+| 失帧和航点回归 | 融合测试在 `src/uav_vio_fusion/test`，巡检回归在 `src/tests/inspection_scene`。 |
+| 3DGS 与网格化 | `uav_3dgs` 内有初始点云导出、点云网格化和 RGB 网格工具，见下一节。 |
+
+## 9. 3DGS 数据采集与重建
 
 建议先录原始数据，另建隔离的 ROS 域回放并运行 FAST-LIVO2：
 
@@ -216,8 +341,8 @@ ros2 bag record -s sqlite3 -o "$RUN/bag" \
 
 参考 [Global-LVBA](https://github.com/xuankuzcr/Global-LVBA) 与 [Graphdeco Gaussian Splatting](https://github.com/graphdeco-inria/gaussian-splatting)。
 
-## 8. 发布范围与维护
+## 10. 发布范围与维护
 
-- 本仓库包含源码、启动文件、示例标定与配置、第三方声明和测试工具。`build/`、`install/`、录包、现场地图及日志在本地生成。
+- 本仓库包含源码、启动文件、示例标定与配置、Mid-360S 仿真插件、第三方声明和测试工具。`build/`、`install/`、录包、现场地图及日志在本地生成。
 - 上机前逐项核对传感器型号、网卡配置、标定、时间基准、QoS 和坐标系。PX4 外部位姿和任务执行需单独完成仿真与实机验收。
 - 提交问题时，可附 ROS 发行版、包版本、启动命令、输入与输出话题频率，以及一小段脱敏的诊断日志。
